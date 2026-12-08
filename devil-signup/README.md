@@ -41,12 +41,28 @@
 
 카드를 나눠주고 족보를 판정하는 일은 서버가 맡는다. 브라우저가 보낸 결과를 그대로 믿지 않기 위해서다.
 
+## 로컬 실행
+
+Docker Desktop을 켠 뒤 실행한다.
+
+```bash
+# devil-signup 폴더에서: MySQL 띄우기 (포트 3307)
+docker compose up -d
+
+# backend 폴더에서: 서버 실행 (포트 8080)
+./gradlew bootRun
+
+# 테스트 (Testcontainers가 테스트용 MySQL을 따로 띄운다)
+./gradlew test
+```
+
 ## 폴더 구조
 
 ```text
 .
 ├── frontend/   화면과 방해 효과
 ├── backend/    카드 배분, 족보 판정, 랭킹
+├── compose.yaml  로컬 MySQL
 └── README.md
 ```
 
