@@ -30,18 +30,34 @@ public record Board(List<Card> cards, List<Card> publicCards) {
         }
     }
 
+    /** 공개 카드 3장에 판의 두 위치(0~15) 카드를 더한 5장. */
+    public List<Card> hand(int firstPosition, int secondPosition) {
+        if (!isOnBoard(firstPosition) || !isOnBoard(secondPosition)) {
+            throw new IllegalArgumentException(
+                    "위치는 0부터 " + (CARD_COUNT - 1) + "까지입니다: " + firstPosition + ", " + secondPosition);
+        }
+        if (firstPosition == secondPosition) {
+            throw new IllegalArgumentException("서로 다른 두 자리를 골라야 합니다: " + firstPosition);
+        }
+        List<Card> hand = new ArrayList<>(publicCards);
+        hand.add(cards.get(firstPosition));
+        hand.add(cards.get(secondPosition));
+        return hand;
+    }
+
     /** 판에서 2장을 골라 공개 카드 3장과 합쳤을 때, target 이상인 조합이 하나라도 있는지. */
     public boolean canMake(HandRank target) {
         for (int i = 0; i < cards.size(); i++) {
             for (int j = i + 1; j < cards.size(); j++) {
-                List<Card> hand = new ArrayList<>(publicCards);
-                hand.add(cards.get(i));
-                hand.add(cards.get(j));
-                if (HandEvaluator.evaluate(hand).compareTo(target) >= 0) {
+                if (HandEvaluator.evaluate(hand(i, j)).compareTo(target) >= 0) {
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    private static boolean isOnBoard(int position) {
+        return position >= 0 && position < CARD_COUNT;
     }
 }

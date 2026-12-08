@@ -47,14 +47,18 @@ class MemoryPokerGameRepositoryTest {
     }
 
     @Test
-    void 시도_기록은_게임과_함께_저장되고_순서대로_읽힌다() {
-        MemoryPokerGame game = new MemoryPokerGame(Difficulty.NORMAL, board, CREATED_AT);
-        game.addAttempt(3, 11, HandRank.ONE_PAIR, false, CREATED_AT.plusSeconds(25));
-        game.addAttempt(0, 5, HandRank.TWO_PAIR, true, CREATED_AT.plusSeconds(30));
+    void 시도_기록과_진행_상태가_게임과_함께_저장되고_순서대로_읽힌다() {
+        // 0번 3S + 1번 3H → 원페어(투페어에 못 미침), 14번 7D + 15번 KC → 투페어
+        MemoryPokerGame game = new MemoryPokerGame(Difficulty.NORMAL, MemoryPokerGameTest.BOARD, CREATED_AT);
+        game.reveal(CREATED_AT.plusSeconds(20));
+        game.attempt(0, 1, CREATED_AT.plusSeconds(25));
+        game.attempt(14, 15, CREATED_AT.plusSeconds(30));
         repository.save(game);
 
         MemoryPokerGame found = reload(game);
 
+        assertThat(found.getStatus()).isEqualTo(GameStatus.PASSED);
+        assertThat(found.getRevealedAt()).isEqualTo(CREATED_AT.plusSeconds(20));
         assertThat(found.getAttempts())
                 .extracting(
                         MemoryPokerAttempt::getAttemptNumber,
@@ -63,8 +67,8 @@ class MemoryPokerGameRepositoryTest {
                         MemoryPokerAttempt::getHandRank,
                         MemoryPokerAttempt::isPassed)
                 .containsExactly(
-                        tuple(1, 3, 11, HandRank.ONE_PAIR, false),
-                        tuple(2, 0, 5, HandRank.TWO_PAIR, true));
+                        tuple(1, 0, 1, HandRank.ONE_PAIR, false),
+                        tuple(2, 14, 15, HandRank.TWO_PAIR, true));
     }
 
     /** DB에 반영하고 1차 캐시를 비운 뒤 다시 읽는다. 그래야 메모리가 아니라 DB에서 읽은 값을 확인한다. */
