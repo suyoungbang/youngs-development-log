@@ -25,4 +25,5 @@ docs(devil-signup): 게임 규칙 정리
 | docs | 문서 |
 | refactor | 동작은 그대로 두고 코드 정리 |
 | test | 테스트 |
+| ci | GitHub Actions 같은 CI 설정 |
 | chore | 설정, 패키지 같은 기타 작업 |

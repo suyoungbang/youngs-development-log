@@ -1,0 +1,27 @@
+name: devil-signup backend
+
+on:
+  pull_request:
+    paths:
+      - "devil-signup/backend/**"
+      - ".github/workflows/devil-signup-backend.yml"
+  push:
+    branches: [main]
+    paths:
+      - "devil-signup/backend/**"
+      - ".github/workflows/devil-signup-backend.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devil-signup/backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew test
