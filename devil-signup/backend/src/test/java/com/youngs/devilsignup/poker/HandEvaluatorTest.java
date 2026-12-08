@@ -2,10 +2,7 @@ package com.youngs.devilsignup.poker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import static com.youngs.devilsignup.poker.TestCards.cards;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,20 +49,5 @@ class HandEvaluatorTest {
     void 같은_카드가_두_장이면_에러() {
         assertThatThrownBy(() -> HandEvaluator.evaluate(cards("7S 7S 3D 9C KS")))
                 .isInstanceOf(IllegalArgumentException.class);
-    }
-
-    private static final List<String> RANK_SYMBOLS =
-            List.of("2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A");
-
-    private static final Map<Character, Suit> SUITS =
-            Map.of('S', Suit.SPADES, 'H', Suit.HEARTS, 'D', Suit.DIAMONDS, 'C', Suit.CLUBS);
-
-    /** "AS 10H" 같은 문자열을 카드 목록으로 바꾼다. 마지막 글자가 무늬(S, H, D, C)다. */
-    private static List<Card> cards(String hand) {
-        return Arrays.stream(hand.trim().split("\\s+"))
-                .map(code -> new Card(
-                        Rank.values()[RANK_SYMBOLS.indexOf(code.substring(0, code.length() - 1))],
-                        SUITS.get(code.charAt(code.length() - 1))))
-                .toList();
     }
 }
