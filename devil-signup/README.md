@@ -45,6 +45,18 @@
 
 Docker Desktop을 켠 뒤 실행한다.
 
+### 한 번에 실행 (플레이만 할 때)
+
+```bash
+# devil-signup 폴더에서: MySQL + 백엔드 + 화면을 컨테이너로 띄운다
+docker compose --profile app up -d --build
+# http://localhost:8088 접속. nginx가 화면을 보여주고 /api는 백엔드로 넘긴다
+
+docker compose --profile app down   # 끄기
+```
+
+### 개발할 때
+
 ```bash
 # devil-signup 폴더에서: MySQL 띄우기 (포트 3307)
 docker compose up -d
@@ -82,6 +94,6 @@ npm run dev
 - [x] 난이도 선택
 - [x] 쿠키 팝업 방해
 - [x] 결과 화면
-- [ ] docker compose로 한 번에 실행
+- [x] docker compose로 한 번에 실행
 - [ ] 2단계 수식 신호등, 3단계 저울 게임
 - [ ] 랭킹
