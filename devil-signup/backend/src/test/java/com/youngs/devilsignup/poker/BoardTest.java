@@ -52,4 +52,20 @@ class BoardTest {
         assertThatThrownBy(() -> new Board(cards(NO_TWO_PAIR_CARDS), cards("3S 7H KD")))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void 판에서_고른_2장과_공개_카드_3장으로_5장을_만든다() {
+        Board board = new Board(cards(NO_TWO_PAIR_CARDS), cards(NO_TWO_PAIR_PUBLIC));
+
+        assertThat(board.hand(0, 15)).containsExactlyElementsOf(cards("2S 7H KD 3S JH"));
+    }
+
+    @Test
+    void 고른_위치가_판_밖이거나_같은_자리면_에러() {
+        Board board = new Board(cards(NO_TWO_PAIR_CARDS), cards(NO_TWO_PAIR_PUBLIC));
+
+        assertThatThrownBy(() -> board.hand(-1, 3)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> board.hand(3, 16)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> board.hand(5, 5)).isInstanceOf(IllegalArgumentException.class);
+    }
 }
