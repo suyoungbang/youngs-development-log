@@ -1,0 +1,30 @@
+name: devil-signup frontend
+
+on:
+  pull_request:
+    paths:
+      - "devil-signup/frontend/**"
+      - ".github/workflows/devil-signup-frontend.yml"
+  push:
+    branches: [main]
+    paths:
+      - "devil-signup/frontend/**"
+      - ".github/workflows/devil-signup-frontend.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devil-signup/frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: devil-signup/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

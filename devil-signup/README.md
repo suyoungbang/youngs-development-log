@@ -45,6 +45,18 @@
 
 Docker Desktop을 켠 뒤 실행한다.
 
+### 한 번에 실행 (플레이만 할 때)
+
+```bash
+# devil-signup 폴더에서: MySQL + 백엔드 + 화면을 컨테이너로 띄운다
+docker compose --profile app up -d --build
+# http://localhost:8088 접속. nginx가 화면을 보여주고 /api는 백엔드로 넘긴다
+
+docker compose --profile app down   # 끄기
+```
+
+### 개발할 때
+
 ```bash
 # devil-signup 폴더에서: MySQL 띄우기 (포트 3307)
 docker compose up -d
@@ -54,6 +66,10 @@ docker compose up -d
 
 # 테스트 (Testcontainers가 테스트용 MySQL을 따로 띄운다)
 ./gradlew test
+
+# frontend 폴더에서: 화면 실행 (http://localhost:5173, /api는 8080으로 넘어간다)
+npm install
+npm run dev
 ```
 
 ## 폴더 구조
@@ -74,10 +90,10 @@ docker compose up -d
 - [x] GitHub Actions CI
 - [x] 통과할 수 있는 판만 내주기
 - [x] 게임 API (생성, 공개 카드, 채점)와 MySQL (Docker)
-- [ ] 메모리 포커 화면
-- [ ] 난이도 선택
-- [ ] 쿠키 팝업 방해
-- [ ] 결과 화면
-- [ ] docker compose로 한 번에 실행
+- [x] 메모리 포커 화면
+- [x] 난이도 선택
+- [x] 쿠키 팝업 방해
+- [x] 결과 화면
+- [x] docker compose로 한 번에 실행
 - [ ] 2단계 수식 신호등, 3단계 저울 게임
 - [ ] 랭킹

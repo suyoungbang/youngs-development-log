@@ -1,4 +1,7 @@
-# 로컬 개발용. 비밀번호는 내 컴퓨터에서만 쓰는 값이다.
+# 로컬용. 비밀번호는 내 컴퓨터에서만 쓰는 값이다.
+#
+# 개발할 때:   docker compose up -d                       → MySQL만 (백엔드, 프론트는 직접 실행)
+# 한 번에 실행: docker compose --profile app up -d --build  → MySQL + 백엔드 + 화면 (http://localhost:8088)
 services:
   mysql:
     image: mysql:8.4
@@ -18,6 +21,27 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    profiles: [app]
+    build: ./backend
+    container_name: devil-signup-backend
+    environment:
+      # 컨테이너끼리는 서비스 이름(mysql)과 컨테이너 안쪽 포트(3306)로 찾아간다.
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/devil_signup
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    profiles: [app]
+    build: ./frontend
+    container_name: devil-signup-frontend
+    ports:
+      # 3000은 이 컴퓨터의 Grafana가 쓰고 있어서 8088로 연다.
+      - "8088:80"
+    depends_on:
+      - backend
 
 volumes:
   mysql-data:
