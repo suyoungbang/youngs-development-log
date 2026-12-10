@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import com.youngs.devilsignup.common.GameStateException;
 import com.youngs.devilsignup.poker.Board;
 import com.youngs.devilsignup.poker.Card;
 import com.youngs.devilsignup.poker.HandRank;

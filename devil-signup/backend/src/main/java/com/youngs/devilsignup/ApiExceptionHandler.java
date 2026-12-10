@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import com.youngs.devilsignup.memorypoker.GameNotFoundException;
-import com.youngs.devilsignup.memorypoker.GameStateException;
+import com.youngs.devilsignup.common.GameNotFoundException;
+import com.youngs.devilsignup.common.GameStateException;
 
 /**
  * 에러를 ProblemDetail(RFC 9457) 형식으로 보낸다.

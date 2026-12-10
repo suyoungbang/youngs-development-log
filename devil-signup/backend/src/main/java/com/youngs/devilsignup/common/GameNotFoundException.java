@@ -1,4 +1,4 @@
-package com.youngs.devilsignup.memorypoker;
+package com.youngs.devilsignup.common;
 
 public class GameNotFoundException extends RuntimeException {
 

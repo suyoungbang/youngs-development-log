@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.youngs.devilsignup.common.GameStateException;
 import com.youngs.devilsignup.poker.Board;
 import com.youngs.devilsignup.poker.Card;
 import com.youngs.devilsignup.poker.HandEvaluator;

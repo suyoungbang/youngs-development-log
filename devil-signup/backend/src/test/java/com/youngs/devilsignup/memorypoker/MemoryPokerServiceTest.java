@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
+import com.youngs.devilsignup.common.GameStateException;
+import com.youngs.devilsignup.common.GameNotFoundException;
 import com.youngs.devilsignup.TestcontainersConfiguration;
 import com.youngs.devilsignup.poker.BoardGenerator;
 

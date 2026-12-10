@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.youngs.devilsignup.common.GameNotFoundException;
 import com.youngs.devilsignup.poker.Board;
 import com.youngs.devilsignup.poker.BoardGenerator;
 
