@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
@@ -30,6 +31,9 @@ import com.youngs.devilsignup.memorypoker.Difficulty;
 import com.youngs.devilsignup.memorypoker.MemoryPokerGame;
 import com.youngs.devilsignup.memorypoker.MemoryPokerGameRepository;
 import com.youngs.devilsignup.poker.Board;
+import com.youngs.devilsignup.soulscale.SoulDifficulty;
+import com.youngs.devilsignup.soulscale.SoulScaleGame;
+import com.youngs.devilsignup.soulscale.SoulScaleGameRepository;
 
 /** 게임을 통과해야 신청서 칸이 열리는지, HTTP부터 DB까지 확인한다. */
 @SpringBootTest
@@ -58,6 +62,9 @@ class SignupApiTest {
 
     @Autowired
     private FormulaGameRepository formulaGameRepository;
+
+    @Autowired
+    private SoulScaleGameRepository soulScaleGameRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -163,6 +170,39 @@ class SignupApiTest {
                 .andExpect(jsonPath("$.detail").value("가입 신청서를 찾을 수 없습니다"));
     }
 
+    @Test
+    void 저울_게임을_통과하고_동의하면_영혼을_등록한다() throws Exception {
+        String signupId = signupWithPassword();
+
+        registerSoul(signupId, passedSoulScale(), true)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextStep").value("FINAL"));
+    }
+
+    @Test
+    void 동의하지_않으면_영혼을_등록할_수_없다() throws Exception {
+        registerSoul(signupWithPassword(), passedSoulScale(), false)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("영혼 등록에 동의해야 합니다"));
+    }
+
+    @Test
+    void 통과하지_않은_저울_게임으로는_영혼을_등록할_수_없다() throws Exception {
+        SoulScaleGame playing = soulScaleGameRepository.save(
+                new SoulScaleGame(SoulDifficulty.EASY, List.of(5, 7, 9), T0));
+
+        registerSoul(signupWithPassword(), playing.getId(), true)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("저울 게임을 통과해야 영혼을 등록할 수 있습니다"));
+    }
+
+    @Test
+    void 비밀번호_없이_영혼을_등록할_수_없다() throws Exception {
+        registerSoul(startedSignupId(), passedSoulScale(), true)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("비밀번호를 먼저 정해야 합니다"));
+    }
+
     private long passedMemoryPoker() {
         MemoryPokerGame game = new MemoryPokerGame(Difficulty.EASY, BOARD, T0);
         game.reveal(T0.plusSeconds(20));
@@ -174,6 +214,18 @@ class SignupApiTest {
         FormulaGame game = new FormulaGame(FormulaDifficulty.NORMAL, Equation.parse("3*4=12"), T0);
         game.guess("3*4=12");
         return formulaGameRepository.save(game).getId();
+    }
+
+    private long passedSoulScale() {
+        SoulScaleGame game = new SoulScaleGame(SoulDifficulty.EASY, List.of(5, 7, 9), T0);
+        game.submit(List.of(5, 7, 9));
+        return soulScaleGameRepository.save(game).getId();
+    }
+
+    private String signupWithPassword() throws Exception {
+        String signupId = startedSignupId();
+        setPassword(signupId, passedFormula(), "devil-pass-123").andExpect(status().isOk());
+        return signupId;
     }
 
     private String startedSignupId() throws Exception {
@@ -189,6 +241,12 @@ class SignupApiTest {
         return mockMvc.perform(post("/api/signups")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"memoryPokerGameId\":" + memoryPokerGameId + ",\"username\":\"" + username + "\"}"));
+    }
+
+    private ResultActions registerSoul(String signupId, long soulScaleGameId, boolean agreed) throws Exception {
+        return mockMvc.perform(put("/api/signups/" + signupId + "/soul")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"soulScaleGameId\":" + soulScaleGameId + ",\"agreed\":" + agreed + "}"));
     }
 
     private ResultActions setPassword(String signupId, long formulaGameId, String password) throws Exception {
