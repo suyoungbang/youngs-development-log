@@ -35,7 +35,7 @@
 
 - **프론트엔드:** React, JavaScript
 - **백엔드:** Java 21, Spring Boot 4.2, Gradle
-- **DB:** MySQL (Docker), 게임 API를 만들 때 추가
+- **DB:** MySQL 8.4 (Docker), JPA, Flyway. 테스트는 Testcontainers로 진짜 MySQL을 띄운다
 - **CI:** GitHub Actions로 PR마다 테스트
 - **실행:** 배포는 하지 않고 docker compose로 로컬에서 실행
 
@@ -73,7 +73,7 @@ docker compose up -d
 - [x] 족보 판정 로직과 테스트
 - [x] GitHub Actions CI
 - [x] 통과할 수 있는 판만 내주기
-- [ ] 게임 API (생성, 공개 카드, 채점)와 MySQL (Docker)
+- [x] 게임 API (생성, 공개 카드, 채점)와 MySQL (Docker)
 - [ ] 메모리 포커 화면
 - [ ] 난이도 선택
 - [ ] 쿠키 팝업 방해

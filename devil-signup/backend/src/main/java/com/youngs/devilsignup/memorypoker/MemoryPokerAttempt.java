@@ -63,6 +63,10 @@ public class MemoryPokerAttempt {
         this.createdAt = createdAt;
     }
 
+    MemoryPokerGame getGame() {
+        return game;
+    }
+
     public int getAttemptNumber() {
         return attemptNumber;
     }
