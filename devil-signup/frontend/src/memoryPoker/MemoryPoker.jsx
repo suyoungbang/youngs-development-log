@@ -51,7 +51,7 @@ export default function MemoryPoker({ onPass }) {
   }
 
   if (state.phase === 'passed' || state.phase === 'failed') {
-    return <Result state={state} onRetry={() => dispatch({ type: 'reset' })} onNext={onPass} />
+    return <Result state={state} onRetry={() => dispatch({ type: 'reset' })} onNext={() => onPass(state.gameId)} />
   }
 
   return <Picking state={state} dispatch={dispatch} onSubmit={handleSubmit} />
@@ -200,7 +200,7 @@ function Result({ state, onRetry, onNext }) {
       <AttemptHistory attempts={state.attempts} />
       <div className="result-buttons">
         {passed ? (
-          <button type="button" className="submit" onClick={onNext}>다음 단계로</button>
+          <button type="button" className="submit" onClick={onNext}>아이디 정하러 가기</button>
         ) : (
           <button type="button" className="submit" onClick={onRetry}>다시 도전</button>
         )}

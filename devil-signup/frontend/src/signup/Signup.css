@@ -1,0 +1,37 @@
+.signup-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 360px;
+}
+
+.signup-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.signup-form input {
+  padding: 10px 12px;
+  border: 1px solid #5a3038;
+  border-radius: 8px;
+  background: #1f1216;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.signup-form input:focus {
+  outline: 2px solid var(--devil);
+  border-color: transparent;
+}
+
+.signup-form .submit {
+  margin: 4px 0 0;
+}
+
+.signup-warning {
+  color: var(--gold);
+  font-size: 0.9rem;
+}

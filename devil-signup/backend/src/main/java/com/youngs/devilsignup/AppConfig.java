@@ -5,7 +5,10 @@ import java.time.Clock;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.youngs.devilsignup.formula.EquationGenerator;
 import com.youngs.devilsignup.poker.BoardGenerator;
 
 @Configuration(proxyBeanMethods = false)
@@ -21,5 +24,16 @@ public class AppConfig {
     @Bean
     BoardGenerator boardGenerator() {
         return new BoardGenerator(new SecureRandom());
+    }
+
+    @Bean
+    EquationGenerator equationGenerator() {
+        return new EquationGenerator(new SecureRandom());
+    }
+
+    /** BCrypt는 일부러 느리게 계산하고 매번 다른 소금(salt)을 섞어서, 같은 비밀번호도 저장값이 다르다. */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

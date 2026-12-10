@@ -1,0 +1,127 @@
+.signal-legend {
+  display: flex;
+  gap: 16px;
+  padding: 0;
+  margin: 0 0 16px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.signal-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signal-legend .cell {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.grid-row {
+  display: grid;
+  gap: 6px;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 2px solid #5a3038;
+  border-radius: 6px;
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.cell.typed {
+  border-color: var(--muted);
+}
+
+.cell.GREEN,
+.key.GREEN {
+  background: #2e8b57;
+  border-color: #2e8b57;
+  color: white;
+}
+
+.cell.YELLOW,
+.key.YELLOW {
+  background: #d4a017;
+  border-color: #d4a017;
+  color: #1b1b1b;
+}
+
+.cell.GRAY,
+.key.GRAY {
+  background: #4a4a4a;
+  border-color: #4a4a4a;
+  color: #bbb;
+}
+
+.formula-message {
+  text-align: center;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  max-width: 360px;
+  margin: 16px auto 0;
+}
+
+.key {
+  padding: 12px 0;
+  border: none;
+  border-radius: 6px;
+  background: #6b4a52;
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+/* 어려움: 섞인 직후 글자를 가린다. 버튼 자리는 그대로라 누를 수는 있다. */
+.keypad.labels-hidden .key {
+  color: transparent;
+}
+
+.keypad-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.keypad-actions .submit {
+  margin: 16px 0 0;
+}
+
+.key-action {
+  margin-top: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+}
+
+.answer code {
+  font-size: 1.3rem;
+  color: var(--gold);
+}
+
+.result .grid {
+  margin: 12px auto;
+}
