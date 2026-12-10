@@ -6,6 +6,7 @@ import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.youngs.devilsignup.formula.EquationGenerator;
 import com.youngs.devilsignup.poker.BoardGenerator;
 
 @Configuration(proxyBeanMethods = false)
@@ -21,5 +22,10 @@ public class AppConfig {
     @Bean
     BoardGenerator boardGenerator() {
         return new BoardGenerator(new SecureRandom());
+    }
+
+    @Bean
+    EquationGenerator equationGenerator() {
+        return new EquationGenerator(new SecureRandom());
     }
 }
