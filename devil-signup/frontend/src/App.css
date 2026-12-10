@@ -1,0 +1,55 @@
+.app {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.app-tagline {
+  margin: 4px 0 16px;
+  color: var(--muted);
+}
+
+.steps {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  flex-wrap: wrap;
+}
+
+.steps li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.steps li.current {
+  background: var(--devil);
+  color: white;
+}
+
+.steps li.done {
+  color: var(--gold);
+}
+
+.app-main {
+  margin-top: 24px;
+}
+
+.panel {
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.panel h2 {
+  margin-top: 0;
+}

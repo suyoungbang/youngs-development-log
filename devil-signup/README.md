@@ -54,6 +54,10 @@ docker compose up -d
 
 # 테스트 (Testcontainers가 테스트용 MySQL을 따로 띄운다)
 ./gradlew test
+
+# frontend 폴더에서: 화면 실행 (http://localhost:5173, /api는 8080으로 넘어간다)
+npm install
+npm run dev
 ```
 
 ## 폴더 구조
@@ -74,10 +78,10 @@ docker compose up -d
 - [x] GitHub Actions CI
 - [x] 통과할 수 있는 판만 내주기
 - [x] 게임 API (생성, 공개 카드, 채점)와 MySQL (Docker)
-- [ ] 메모리 포커 화면
-- [ ] 난이도 선택
-- [ ] 쿠키 팝업 방해
-- [ ] 결과 화면
+- [x] 메모리 포커 화면
+- [x] 난이도 선택
+- [x] 쿠키 팝업 방해
+- [x] 결과 화면
 - [ ] docker compose로 한 번에 실행
 - [ ] 2단계 수식 신호등, 3단계 저울 게임
 - [ ] 랭킹

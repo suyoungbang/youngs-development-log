@@ -7,7 +7,7 @@
 
 | 프로젝트 | 설명 | 기술 스택 | 상태 |
 | --- | --- | --- | --- |
-| [devil-signup](devil-signup/) | 두뇌 게임을 풀어야 가입되는 최악의 UI 회원가입 게임 | React, JavaScript, Spring Boot | 기획 중 |
+| [devil-signup](devil-signup/) | 두뇌 게임을 풀어야 가입되는 최악의 UI 회원가입 게임 | React, JavaScript, Spring Boot | 개발 중 |
 
 ## 커밋 규칙
 
