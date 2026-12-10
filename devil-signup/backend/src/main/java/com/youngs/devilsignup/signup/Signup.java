@@ -1,0 +1,119 @@
+package com.youngs.devilsignup.signup;
+
+import java.time.LocalDateTime;
+import java.util.regex.Pattern;
+
+import com.youngs.devilsignup.common.GameStateException;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+/**
+ * 가입 신청서. 아이디 단계에서 만들어지고, 게임을 통과할 때마다 칸이 하나씩 채워진다.
+ * 게임 번호를 같이 저장해서 한 게임으로 두 번 칸을 열지 못하게 한다.
+ */
+@Entity
+@Table(name = "signups")
+public class Signup {
+
+    private static final Pattern USERNAME = Pattern.compile("[a-z0-9]{4,12}");
+    private static final int MIN_PASSWORD = 8;
+    private static final int MAX_PASSWORD = 30;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "public_id", nullable = false, length = 36)
+    private String publicId;
+
+    @Column(nullable = false, length = 12)
+    private String username;
+
+    @Column(name = "password_hash", length = 60)
+    private String passwordHash;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 12)
+    private SignupStatus status;
+
+    @Column(name = "memory_poker_game_id", nullable = false)
+    private Long memoryPokerGameId;
+
+    @Column(name = "formula_game_id")
+    private Long formulaGameId;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    protected Signup() {
+    }
+
+    public Signup(String publicId, String username, Long memoryPokerGameId, LocalDateTime createdAt) {
+        if (username == null || !USERNAME.matcher(username).matches()) {
+            throw new IllegalArgumentException("아이디는 영어 소문자와 숫자 4~12자여야 합니다");
+        }
+        this.publicId = publicId;
+        this.username = username;
+        this.status = SignupStatus.IN_PROGRESS;
+        this.memoryPokerGameId = memoryPokerGameId;
+        this.createdAt = createdAt;
+    }
+
+    /** 비밀번호 규칙을 확인한다. 암호화하기 전의 원래 비밀번호로 확인해야 해서 따로 둔다. */
+    public static void checkPasswordRule(String rawPassword) {
+        if (rawPassword == null || rawPassword.length() < MIN_PASSWORD || rawPassword.length() > MAX_PASSWORD) {
+            throw new IllegalArgumentException("비밀번호는 " + MIN_PASSWORD + "~" + MAX_PASSWORD + "자여야 합니다");
+        }
+    }
+
+    public void setPassword(String passwordHash, Long formulaGameId) {
+        if (this.passwordHash != null) {
+            throw new GameStateException("이미 비밀번호를 설정했습니다");
+        }
+        this.passwordHash = passwordHash;
+        this.formulaGameId = formulaGameId;
+    }
+
+    public SignupStep getNextStep() {
+        return passwordHash == null ? SignupStep.PASSWORD : SignupStep.PAYMENT;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getPublicId() {
+        return publicId;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public SignupStatus getStatus() {
+        return status;
+    }
+
+    public Long getMemoryPokerGameId() {
+        return memoryPokerGameId;
+    }
+
+    public Long getFormulaGameId() {
+        return formulaGameId;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+}

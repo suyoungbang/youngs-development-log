@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
-import com.youngs.devilsignup.common.GameNotFoundException;
+import com.youngs.devilsignup.common.NotFoundException;
 import com.youngs.devilsignup.common.GameStateException;
 
 /**
@@ -16,8 +16,8 @@ import com.youngs.devilsignup.common.GameStateException;
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(GameNotFoundException.class)
-    ProblemDetail handleNotFound(GameNotFoundException e) {
+    @ExceptionHandler(NotFoundException.class)
+    ProblemDetail handleNotFound(NotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
