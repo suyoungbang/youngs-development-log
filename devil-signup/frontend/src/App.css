@@ -53,3 +53,13 @@
 .panel h2 {
   margin-top: 0;
 }
+
+.app-signup {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.app-signup b {
+  color: var(--gold);
+}

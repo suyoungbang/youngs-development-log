@@ -22,8 +22,16 @@ export async function request(url, options) {
 }
 
 export function postJson(body) {
+  return withJson('POST', body)
+}
+
+export function putJson(body) {
+  return withJson('PUT', body)
+}
+
+function withJson(method, body) {
   return {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   }

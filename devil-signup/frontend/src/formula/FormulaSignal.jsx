@@ -33,7 +33,7 @@ export default function FormulaSignal({ onPass }) {
   if (!game) {
     return <DifficultySelect onSelect={handleStart} loading={loading} error={error} />
   }
-  return <Board key={game.gameId} game={game} onPass={onPass} onRestart={() => setGame(null)} />
+  return <Board key={game.gameId} game={game} onPass={() => onPass(game.gameId)} onRestart={() => setGame(null)} />
 }
 
 function DifficultySelect({ onSelect, loading, error }) {
@@ -194,7 +194,7 @@ function Result({ result, rows, length, onPass, onRestart }) {
       <Grid rows={rows} input="" length={length} maxGuesses={rows.length} />
       <div className="result-buttons">
         {passed ? (
-          <button type="button" className="submit" onClick={onPass}>다음 단계로</button>
+          <button type="button" className="submit" onClick={onPass}>비밀번호 정하러 가기</button>
         ) : (
           <button type="button" className="submit" onClick={onRestart}>새 문제로 다시 도전</button>
         )}
