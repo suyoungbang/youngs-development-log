@@ -55,6 +55,9 @@ public class Signup {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "completed_at")
+    private LocalDateTime completedAt;
+
     protected Signup() {
     }
 
@@ -93,6 +96,23 @@ public class Signup {
             throw new GameStateException("이미 영혼을 등록했습니다");
         }
         this.soulScaleGameId = soulScaleGameId;
+    }
+
+    /** 보스에 도전할 수 있는지 확인한다. 영혼까지 등록했고 아직 완료하지 않은 신청서만 된다. */
+    public void checkReadyForBoss() {
+        if (status == SignupStatus.COMPLETED) {
+            throw new GameStateException("이미 가입을 완료했습니다");
+        }
+        if (soulScaleGameId == null) {
+            throw new GameStateException("영혼을 먼저 등록해야 합니다");
+        }
+    }
+
+    /** 보스를 이긴 뒤 가입을 완료한다. */
+    public void complete(LocalDateTime now) {
+        checkReadyForBoss();
+        status = SignupStatus.COMPLETED;
+        completedAt = now;
     }
 
     public SignupStep getNextStep() {
@@ -136,5 +156,9 @@ public class Signup {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public LocalDateTime getCompletedAt() {
+        return completedAt;
     }
 }

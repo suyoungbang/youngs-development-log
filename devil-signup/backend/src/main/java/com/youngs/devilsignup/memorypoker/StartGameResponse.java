@@ -18,7 +18,7 @@ public record StartGameResponse(
         int maxAttempts,
         Card previewCard) {
 
-    static StartGameResponse from(MemoryPokerGame game) {
+    public static StartGameResponse from(MemoryPokerGame game) {
         return new StartGameResponse(
                 game.getId(),
                 game.getDifficulty(),

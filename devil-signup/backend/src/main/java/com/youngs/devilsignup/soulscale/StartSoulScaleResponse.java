@@ -10,7 +10,7 @@ public record StartSoulScaleResponse(
         int minPiecesOnScale,
         int maxSubmissions) {
 
-    static StartSoulScaleResponse from(SoulScaleGame game) {
+    public static StartSoulScaleResponse from(SoulScaleGame game) {
         SoulDifficulty difficulty = game.getDifficulty();
         return new StartSoulScaleResponse(
                 game.getId(),
