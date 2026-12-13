@@ -103,4 +103,41 @@ class SignupTest {
                 .isInstanceOf(GameStateException.class)
                 .hasMessage("이미 영혼을 등록했습니다");
     }
+
+    @Test
+    void 영혼까지_등록하면_가입을_완료할_수_있다() {
+        Signup signup = signupWithSoul();
+
+        signup.complete(NOW.plusMinutes(5));
+
+        assertThat(signup.getStatus()).isEqualTo(SignupStatus.COMPLETED);
+        assertThat(signup.getCompletedAt()).isEqualTo(NOW.plusMinutes(5));
+    }
+
+    @Test
+    void 영혼을_등록하기_전에는_완료할_수_없다() {
+        Signup signup = newSignup("devil666");
+        signup.setPassword("$2a$10$hash", 7L);
+
+        assertThatThrownBy(() -> signup.complete(NOW))
+                .isInstanceOf(GameStateException.class)
+                .hasMessage("영혼을 먼저 등록해야 합니다");
+    }
+
+    @Test
+    void 가입은_한_번만_완료할_수_있다() {
+        Signup signup = signupWithSoul();
+        signup.complete(NOW);
+
+        assertThatThrownBy(() -> signup.complete(NOW.plusMinutes(1)))
+                .isInstanceOf(GameStateException.class)
+                .hasMessage("이미 가입을 완료했습니다");
+    }
+
+    private Signup signupWithSoul() {
+        Signup signup = newSignup("devil666");
+        signup.setPassword("$2a$10$hash", 7L);
+        signup.registerSoul(9L);
+        return signup;
+    }
 }

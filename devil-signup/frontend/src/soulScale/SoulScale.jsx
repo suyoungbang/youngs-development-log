@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { startSoulScale, submitWeights, weigh } from '../api/soulScaleApi'
+import GameGuide, { DifficultyPicker } from '../guide/GameGuide'
 import { clampWeight, pieceName, sumOf, weighingLabel } from './soulRules'
 import WeightSlider from './WeightSlider'
 import './SoulScale.css'
@@ -9,6 +10,21 @@ const DIFFICULTIES = [
   { value: 'NORMAL', name: '보통', description: '조각 4개, 저울 3번. 2개 이상 올려야 한다. 슬라이더가 놓고 1초 뒤 미끄러진다' },
   { value: 'HARD', name: '어려움', description: '조각 5개, 저울 4번. 2개 이상 올려야 한다. 슬라이더가 놓자마자 튄다' },
 ]
+
+const STEPS = [
+  <>영혼은 조각 3~5개로 나뉘어 있습니다. 조각 하나는 1~9g이고, 같은 무게가 있을 수도 있습니다.</>,
+  <>무게를 <b>모두 더하면 항상 21g</b>입니다. 가장 중요한 힌트입니다.</>,
+  <>조각을 골라 저울에 올리면 <b>올린 조각들의 합</b>을 알려줍니다. 잴 수 있는 횟수가 정해져 있습니다.</>,
+  <>조각마다 무게를 슬라이더로 맞춰 제출합니다. 슬라이더가 미끄러지면 작은 −/+ 버튼을 쓰세요.</>,
+  <>제출 기회는 <b>2번</b>입니다. 틀리면 어느 조각이 틀렸는지 알려줍니다.</>,
+]
+
+const EXAMPLE = (
+  <>
+    <p>조각이 A, B, C 3개일 때 A와 B를 함께 올렸더니 <b>12g</b>이 나왔다면:</p>
+    <p>전체가 21g이니까 C는 재지 않아도 21 − 12 = <b>9g</b>입니다.</p>
+  </>
+)
 
 export default function SoulScale({ onPass }) {
   const [game, setGame] = useState(null)
@@ -30,19 +46,13 @@ export default function SoulScale({ onPass }) {
   if (!game) {
     return (
       <section className="panel">
-        <h2>3단계: 결제 수단 등록</h2>
-        <p>
-          악마의 사이트는 영혼으로만 결제할 수 있습니다. 영혼 조각마다 무게(1~9g)를 재서 등록하세요.
-          조각 무게를 모두 더하면 <b>21g</b>입니다. 저울에 조각을 올리면 올린 조각들의 무게 합을 알려줍니다.
-        </p>
-        <div className="difficulty-list">
-          {DIFFICULTIES.map((d) => (
-            <button key={d.value} type="button" className="difficulty" onClick={() => handleStart(d.value)} disabled={loading}>
-              <strong>{d.name}</strong>
-              <span>{d.description}</span>
-            </button>
-          ))}
-        </div>
+        <GameGuide
+          title="3단계: 결제 수단 등록"
+          story="악마의 사이트는 영혼으로만 결제할 수 있습니다. 영혼 조각의 무게를 재서 등록하세요."
+          steps={STEPS}
+          example={EXAMPLE}
+        />
+        <DifficultyPicker difficulties={DIFFICULTIES} onSelect={handleStart} loading={loading} />
         {error && <p className="error">{error}</p>}
       </section>
     )

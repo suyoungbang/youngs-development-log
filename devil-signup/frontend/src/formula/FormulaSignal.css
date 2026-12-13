@@ -1,8 +1,9 @@
 .signal-legend {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   padding: 0;
-  margin: 0 0 16px;
+  margin: 12px 0 0;
   list-style: none;
   color: var(--muted);
   font-size: 0.9rem;

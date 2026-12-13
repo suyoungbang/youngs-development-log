@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 /**
- * 어려움 난이도의 방해. 외우는 도중에 떠서 카드를 가린다.
+ * 어려움 난이도와 보스의 방해. 외우는 도중에 떠서 카드를 가린다.
  * 큰 버튼은 확인 창을 한 번 더 띄우고, 작은 링크는 바로 닫힌다. 어느 쪽이든 닫을 수는 있다.
  */
 export default function CookiePopup({ onClose }) {

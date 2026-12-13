@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { guessFormula, startFormula } from '../api/formulaApi'
+import GameGuide, { DifficultyPicker } from '../guide/GameGuide'
 import { KEYS, displayKey, keyColors, shuffled } from './keypad'
 import './FormulaSignal.css'
 
@@ -36,27 +37,46 @@ export default function FormulaSignal({ onPass }) {
   return <Board key={game.gameId} game={game} onPass={() => onPass(game.gameId)} onRestart={() => setGame(null)} />
 }
 
-function DifficultySelect({ onSelect, loading, error }) {
+const STEPS = [
+  <>악마의 비밀번호는 <b>계산이 맞는 등식</b>입니다. 숫자와 + − × ÷ = 로 되어 있습니다.</>,
+  <>키패드로 등식을 추측해서 제출합니다. 키패드 자리는 계속 바뀝니다.</>,
+  <>칸마다 신호등이 켜집니다. 색을 보고 다음 추측을 고칩니다.</>,
+  <>기회는 <b>6번</b>입니다. 계산이 틀린 등식은 제출해도 기회가 줄지 않습니다.</>,
+]
+
+/** 정답이 2+3=5일 때 3+2=5를 제출한 결과. 계산이 맞아도 순서가 다르면 통과가 아니라는 것까지 보여준다. */
+const EXAMPLE_GUESS = '3+2=5'
+const EXAMPLE_SIGNALS = ['YELLOW', 'GREEN', 'YELLOW', 'GREEN', 'GREEN']
+
+function Example() {
   return (
-    <section className="panel">
-      <h2>2단계: 비밀번호 설정</h2>
-      <p>
-        비밀번호를 정하려면 먼저 악마의 비밀번호를 맞혀야 합니다. 악마의 비밀번호는 <b>참인 등식</b>입니다
-        (예: <code>3×4=12</code>). 칸마다 신호등이 켜집니다. 기회는 6번입니다.
-      </p>
+    <>
+      <p>비밀번호가 <code>2+3=5</code>일 때 <code>3+2=5</code>를 제출하면:</p>
+      <div className="guide-row">
+        {[...EXAMPLE_GUESS].map((char, index) => (
+          <span key={index} className={`cell ${EXAMPLE_SIGNALS[index]}`}>{char}</span>
+        ))}
+      </div>
+      <p>2와 3은 들어 있지만 자리가 반대라서 노란불입니다. 계산이 맞아도 <b>글자 순서까지 같아야</b> 통과합니다.</p>
       <ul className="signal-legend">
         <li><span className="cell GREEN">3</span> 자리까지 맞음</li>
         <li><span className="cell YELLOW">4</span> 있는데 자리가 틀림</li>
         <li><span className="cell GRAY">7</span> 없음</li>
       </ul>
-      <div className="difficulty-list">
-        {DIFFICULTIES.map((d) => (
-          <button key={d.value} type="button" className="difficulty" onClick={() => onSelect(d.value)} disabled={loading}>
-            <strong>{d.name}</strong>
-            <span>{d.description}</span>
-          </button>
-        ))}
-      </div>
+    </>
+  )
+}
+
+function DifficultySelect({ onSelect, loading, error }) {
+  return (
+    <section className="panel">
+      <GameGuide
+        title="2단계: 비밀번호 설정"
+        story="내 비밀번호를 정하려면 먼저 악마의 비밀번호를 맞혀야 합니다."
+        steps={STEPS}
+        example={<Example />}
+      />
+      <DifficultyPicker difficulties={DIFFICULTIES} onSelect={onSelect} loading={loading} />
       {error && <p className="error">{error}</p>}
     </section>
   )
@@ -182,7 +202,7 @@ function Result({ result, rows, length, onPass, onRestart }) {
   const passed = result.status === 'PASSED'
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
-      <h2>{passed ? '비밀번호 설정 완료' : '비밀번호 설정 실패'}</h2>
+      <h2>{passed ? '악마의 비밀번호 해독 성공' : '악마의 비밀번호 해독 실패'}</h2>
       <p>
         {passed
           ? `${rows.length}번 만에 맞혔습니다. 악마: "그 비밀번호, 이제 제 것이기도 합니다."`
