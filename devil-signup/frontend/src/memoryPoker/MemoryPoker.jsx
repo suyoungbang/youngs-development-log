@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from 'react'
 import { ApiError, attempt, reveal, startGame } from '../api/memoryPokerApi'
+import GameGuide, { DifficultyPicker } from '../guide/GameGuide'
 import { handRankLabel } from './cards'
 import CookiePopup from './CookiePopup'
 import { gameReducer, initialState } from './gameReducer'
@@ -7,9 +8,9 @@ import PlayingCard from './PlayingCard'
 import './MemoryPoker.css'
 
 const DIFFICULTIES = [
-  { value: 'EASY', name: '쉬움', description: '원페어 이상 만들기' },
-  { value: 'NORMAL', name: '보통', description: '투페어 이상 + 공개 카드 1장 미리보기' },
-  { value: 'HARD', name: '어려움', description: '투페어 이상 + 외우는 중 쿠키 팝업' },
+  { value: 'EASY', name: '쉬움', description: '원페어 이상이면 통과' },
+  { value: 'NORMAL', name: '보통', description: '투페어 이상이면 통과. 외우는 동안 공개 카드 1장을 미리 보여준다' },
+  { value: 'HARD', name: '어려움', description: '투페어 이상이면 통과. 외우는 중에 쿠키 팝업이 카드를 가린다' },
 ]
 
 /** 어려움 난이도에서 외우기 시작 후 쿠키 팝업이 뜨는 시각(초) */
@@ -57,22 +58,58 @@ export default function MemoryPoker({ onPass }) {
   return <Picking state={state} dispatch={dispatch} onSubmit={handleSubmit} />
 }
 
+const STEPS = [
+  <>카드 16장을 <b>20초</b> 동안 외웁니다. 같은 숫자가 어디 있는지 보는 게 요령입니다.</>,
+  <>카드가 모두 뒤집히고, 새로운 <b>공개 카드 3장</b>이 나옵니다.</>,
+  <>뒤집힌 카드 중 <b>2장</b>을 고릅니다. 공개 카드 3장과 합친 5장으로 족보를 만듭니다.</>,
+  <>기회는 <b>3번</b>, 한 번만 성공하면 통과입니다. 틀리면 고른 2장은 앞면으로 남습니다.</>,
+]
+
+const EXAMPLE_PUBLIC = [
+  { rank: 'SEVEN', suit: 'SPADES' },
+  { rank: 'KING', suit: 'HEARTS' },
+  { rank: 'TWO', suit: 'DIAMONDS' },
+]
+const EXAMPLE_PICKS = [
+  { rank: 'SEVEN', suit: 'CLUBS' },
+  { rank: 'KING', suit: 'CLUBS' },
+]
+
+/** 포커를 모르는 사람도 통과 조건을 알 수 있게 원페어와 투페어를 풀어 쓴다. */
+function Example() {
+  return (
+    <>
+      <ExampleCards label="공개 카드" cards={EXAMPLE_PUBLIC} />
+      <ExampleCards label="내가 고른" cards={EXAMPLE_PICKS} />
+      <p>7이 2장, K가 2장이라 <b>투페어</b>로 통과!</p>
+      <p>
+        <b>원페어</b>는 같은 숫자 2장, <b>투페어</b>는 그런 짝이 두 쌍입니다. 같은 숫자 3장(트리플)처럼 더 센 족보여도 통과합니다.
+      </p>
+    </>
+  )
+}
+
+function ExampleCards({ label, cards }) {
+  return (
+    <div className="guide-row">
+      <span className="guide-label">{label}</span>
+      {cards.map((card) => (
+        <PlayingCard key={card.rank + card.suit} card={card} disabled />
+      ))}
+    </div>
+  )
+}
+
 function DifficultySelect({ onSelect, loading }) {
   return (
     <section className="panel">
-      <h2>1단계: 아이디 설정</h2>
-      <p>
-        아이디를 정하려면 먼저 악마의 기억력 시험을 통과해야 합니다. 카드 16장을 20초 동안 외운 뒤, 뒤집힌 카드 중 2장을 골라
-        공개 카드 3장과 함께 족보를 만드세요. 기회는 3번입니다.
-      </p>
-      <div className="difficulty-list">
-        {DIFFICULTIES.map((d) => (
-          <button key={d.value} type="button" className="difficulty" onClick={() => onSelect(d.value)} disabled={loading}>
-            <strong>{d.name}</strong>
-            <span>{d.description}</span>
-          </button>
-        ))}
-      </div>
+      <GameGuide
+        title="1단계: 아이디 설정"
+        story="아이디를 정하려면 먼저 악마의 기억력 시험을 통과해야 합니다."
+        steps={STEPS}
+        example={<Example />}
+      />
+      <DifficultyPicker difficulties={DIFFICULTIES} onSelect={onSelect} loading={loading} />
     </section>
   )
 }

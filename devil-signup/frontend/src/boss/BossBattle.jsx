@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { attemptBoss, completeSignup, startBoss } from '../api/bossApi'
+import GameGuide from '../guide/GameGuide'
 import CookiePopup from '../memoryPoker/CookiePopup'
 import { attemptText, cardName, equationText, togglePick } from './bossRules'
 import './BossBattle.css'
@@ -49,16 +50,29 @@ export default function BossBattle({ signupId, onCompleted }) {
   )
 }
 
+const STEPS = [
+  <>1~9가 하나씩 적힌 카드 9장을 <b>10초</b> 동안 외웁니다. 카드마다 A~I 이름이 붙어 있습니다.</>,
+  <>카드가 뒤집히면 3장을 골라 <b>□ + □ + □ = 21</b>을 완성합니다.</>,
+  <>틀리면 저울이 고른 3장의 <b>합만</b> 알려줍니다. 카드는 다시 보여주지 않습니다.</>,
+  <>기회는 <b>3번</b>입니다. 다 틀리면 새로 섞은 카드로 다시 합니다.</>,
+]
+
+const EXAMPLE = (
+  <>
+    <p>A, H, F를 골랐더니 <b>A + H + F = 18g (3g 부족)</b>이 나왔다면:</p>
+    <p>셋 중 한 장을 3만큼 더 큰 카드로 바꾸면 21이 됩니다.</p>
+  </>
+)
+
 function Intro({ onStart, loading, error }) {
   return (
     <section className="panel">
-      <h2>👹 최종 가입: 영혼 21g 계약</h2>
-      <p>악마: &quot;마지막입니다. 지금까지 배운 걸 한 번에 보여주시죠.&quot;</p>
-      <ol className="boss-rules">
-        <li>1~9가 하나씩 적힌 카드 9장을 10초 동안 외웁니다.</li>
-        <li>카드가 뒤집히면 3장을 골라 <b>□ + □ + □ = 21</b>을 완성합니다.</li>
-        <li>틀리면 저울이 고른 3장의 합만 알려줍니다. 기회는 3번입니다.</li>
-      </ol>
+      <GameGuide
+        title="👹 최종 가입: 영혼 21g 계약"
+        story={'악마: "마지막입니다. 지금까지 배운 걸 한 번에 보여주시죠."'}
+        steps={STEPS}
+        example={EXAMPLE}
+      />
       <button type="button" className="submit" onClick={onStart} disabled={loading}>
         {loading ? '악마를 부르는 중...' : '보스에 도전하기'}
       </button>
