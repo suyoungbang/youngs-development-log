@@ -9,7 +9,7 @@ import SoulForm from './signup/SoulForm'
 import UsernameForm from './signup/UsernameForm'
 import SoulScale from './soulScale/SoulScale'
 
-const STEPS = ['본인 인증', '비밀번호 설정', '결제 수단 등록', '최종 가입']
+const STEPS = ['아이디 설정', '비밀번호 설정', '결제 수단 등록', '최종 가입']
 
 /**
  * 가입 흐름. 게임을 통과하면 입력칸이 열린다.

@@ -76,9 +76,9 @@ export function MemoryPokerPlay({ game, cookiePopup, nextLabel, onPass, onRestar
 function DifficultySelect({ onSelect, loading, error }) {
   return (
     <section className="panel">
-      <h2>1단계: 본인 인증</h2>
+      <h2>1단계: 아이디 설정</h2>
       <p>
-        악마는 기억력으로 본인을 확인합니다. 카드 16장을 20초 동안 외운 뒤, 뒤집힌 카드 중 2장을 골라
+        아이디를 정하려면 먼저 악마의 기억력 시험을 통과해야 합니다. 카드 16장을 20초 동안 외운 뒤, 뒤집힌 카드 중 2장을 골라
         공개 카드 3장과 함께 족보를 만드세요. 기회는 3번입니다.
       </p>
       <div className="difficulty-list">
@@ -182,7 +182,7 @@ function Picking({ state, dispatch, onSubmit }) {
         ))}
       </div>
       <button type="button" className="submit" onClick={onSubmit} disabled={checking || state.selected.length !== 2}>
-        {checking ? '악마가 확인 중...' : '이 2장으로 인증하기'}
+        {checking ? '악마가 확인 중...' : '이 2장으로 도전하기'}
       </button>
       <AttemptHistory attempts={state.attempts} />
       {state.error && <p className="error">{state.error}</p>}
@@ -208,7 +208,7 @@ function Result({ state, onRetry, onNext, nextLabel }) {
   const last = state.attempts.at(-1)
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
-      <h2>{passed ? '본인 인증 완료' : '본인 인증 실패'}</h2>
+      <h2>{passed ? '기억력 시험 통과' : '기억력 시험 실패'}</h2>
       <p>
         {passed
           ? `${handRankLabel(last.handRank)}! 악마가 마지못해 당신을 인정했습니다.`

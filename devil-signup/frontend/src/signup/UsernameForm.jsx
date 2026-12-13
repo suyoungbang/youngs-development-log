@@ -29,7 +29,7 @@ export default function UsernameForm({ memoryPokerGameId, onSaved }) {
   return (
     <section className="panel signup-form">
       <h2>아이디 정하기</h2>
-      <p>본인 인증을 통과했습니다. 이제 아이디를 정할 수 있습니다.</p>
+      <p>기억력 시험을 통과했습니다. 이제 아이디를 정할 수 있습니다.</p>
       <form onSubmit={handleSubmit}>
         <label>
           아이디

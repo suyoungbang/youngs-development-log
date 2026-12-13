@@ -191,7 +191,7 @@ function Result({ result, rows, length, nextLabel, onPass, onRestart }) {
   const passed = result.status === 'PASSED'
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
-      <h2>{passed ? '비밀번호 설정 완료' : '비밀번호 설정 실패'}</h2>
+      <h2>{passed ? '악마의 비밀번호 해독 성공' : '악마의 비밀번호 해독 실패'}</h2>
       <p>
         {passed
           ? `${rows.length}번 만에 맞혔습니다. 악마: "그 비밀번호, 이제 제 것이기도 합니다."`
