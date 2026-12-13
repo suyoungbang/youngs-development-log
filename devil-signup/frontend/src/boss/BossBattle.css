@@ -1,0 +1,52 @@
+.boss-intro ol {
+  padding-left: 20px;
+}
+
+.boss-rule {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.boss-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.boss-stages li {
+  padding: 4px 10px;
+  border: 1px solid #5a3038;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.boss-stages li.current {
+  border-color: var(--devil);
+  color: var(--text);
+  font-weight: bold;
+}
+
+.boss-stages li.done {
+  color: var(--gold);
+}
+
+.signup-complete dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  justify-content: start;
+}
+
+.signup-complete dt {
+  color: var(--muted);
+}
+
+.signup-complete dd {
+  margin: 0;
+  color: var(--gold);
+  font-weight: bold;
+}
