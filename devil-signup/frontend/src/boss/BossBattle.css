@@ -1,37 +1,67 @@
-.boss-intro ol {
+.boss-rules {
   padding-left: 20px;
+  line-height: 1.8;
 }
 
-.boss-rule {
-  color: var(--muted);
-  font-size: 0.9rem;
+.boss-equation {
+  margin: 4px 0 14px;
+  color: var(--gold);
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-align: center;
 }
 
-.boss-stages {
+.boss-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.boss-card {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-
-.boss-stages li {
-  padding: 4px 10px;
-  border: 1px solid #5a3038;
-  border-radius: 8px;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.boss-stages li.current {
-  border-color: var(--devil);
-  color: var(--text);
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-size: 2rem;
   font-weight: bold;
 }
 
-.boss-stages li.done {
-  color: var(--gold);
+.boss-card:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.boss-card.open {
+  background: var(--card);
+  color: var(--card-black);
+}
+
+.boss-card.closed {
+  background: repeating-linear-gradient(45deg, #6b1020, #6b1020 6px, #521018 6px, #521018 12px);
+  color: white;
+}
+
+.boss-card.closed:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.boss-card.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px var(--gold);
+  transform: translateY(-4px);
+}
+
+.boss-card-name {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  font-size: 0.85rem;
+  opacity: 0.8;
 }
 
 .signup-complete dl {

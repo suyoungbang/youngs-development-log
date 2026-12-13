@@ -21,7 +21,8 @@ export default function FormulaSignal({ onPass }) {
     setLoading(true)
     setError(null)
     try {
-      setGame(await startFormula(difficulty))
+      const started = await startFormula(difficulty)
+      setGame({ ...started, rule: DIFFICULTIES.find((d) => d.value === difficulty) })
     } catch (e) {
       setError(e.message)
     } finally {
@@ -32,16 +33,7 @@ export default function FormulaSignal({ onPass }) {
   if (!game) {
     return <DifficultySelect onSelect={handleStart} loading={loading} error={error} />
   }
-  return (
-    <FormulaPlay
-      key={game.gameId}
-      game={game}
-      rule={DIFFICULTIES.find((d) => d.value === game.difficulty)}
-      nextLabel="비밀번호 정하러 가기"
-      onPass={() => onPass(game.gameId)}
-      onRestart={() => setGame(null)}
-    />
-  )
+  return <Board key={game.gameId} game={game} onPass={() => onPass(game.gameId)} onRestart={() => setGame(null)} />
 }
 
 function DifficultySelect({ onSelect, loading, error }) {
@@ -70,9 +62,8 @@ function DifficultySelect({ onSelect, loading, error }) {
   )
 }
 
-/** 받은 게임 한 판을 진행한다. 키패드 방해(rule)는 문제 난이도와 따로 정할 수 있어서 보스에서도 쓴다. */
-export function FormulaPlay({ game, rule, nextLabel, onPass, onRestart }) {
-  const { gameId, length, maxGuesses } = game
+function Board({ game, onPass, onRestart }) {
+  const { gameId, length, maxGuesses, rule } = game
   const [rows, setRows] = useState([])
   const [input, setInput] = useState('')
   const [keys, setKeys] = useState(() => shuffled(KEYS))
@@ -128,7 +119,7 @@ export function FormulaPlay({ game, rule, nextLabel, onPass, onRestart }) {
   }
 
   if (result) {
-    return <Result result={result} rows={rows} length={length} nextLabel={nextLabel} onPass={onPass} onRestart={onRestart} />
+    return <Result result={result} rows={rows} length={length} onPass={onPass} onRestart={onRestart} />
   }
 
   const colors = keyColors(rows)
@@ -187,7 +178,7 @@ function Grid({ rows, input, length, maxGuesses }) {
   return <div className="grid">{lines}</div>
 }
 
-function Result({ result, rows, length, nextLabel, onPass, onRestart }) {
+function Result({ result, rows, length, onPass, onRestart }) {
   const passed = result.status === 'PASSED'
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
@@ -203,7 +194,7 @@ function Result({ result, rows, length, nextLabel, onPass, onRestart }) {
       <Grid rows={rows} input="" length={length} maxGuesses={rows.length} />
       <div className="result-buttons">
         {passed ? (
-          <button type="button" className="submit" onClick={onPass}>{nextLabel}</button>
+          <button type="button" className="submit" onClick={onPass}>비밀번호 정하러 가기</button>
         ) : (
           <button type="button" className="submit" onClick={onRestart}>새 문제로 다시 도전</button>
         )}

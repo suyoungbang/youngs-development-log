@@ -47,21 +47,11 @@ export default function SoulScale({ onPass }) {
       </section>
     )
   }
-  return (
-    <SoulScalePlay
-      key={game.gameId}
-      game={game}
-      sliderDifficulty={game.difficulty}
-      nextLabel="영혼 등록하러 가기"
-      onPass={() => onPass(game.gameId)}
-      onRestart={() => setGame(null)}
-    />
-  )
+  return <Board key={game.gameId} game={game} onPass={() => onPass(game.gameId)} onRestart={() => setGame(null)} />
 }
 
-/** 받은 게임 한 판을 진행한다. 슬라이더 방해는 문제 난이도와 따로 정할 수 있어서 보스에서도 쓴다. */
-export function SoulScalePlay({ game, sliderDifficulty, nextLabel, onPass, onRestart }) {
-  const { gameId, pieces, totalWeight, maxWeighings, minPiecesOnScale, maxSubmissions } = game
+function Board({ game, onPass, onRestart }) {
+  const { gameId, difficulty, pieces, totalWeight, maxWeighings, minPiecesOnScale, maxSubmissions } = game
   const [onScale, setOnScale] = useState([])
   const [weighings, setWeighings] = useState([])
   const [weights, setWeights] = useState(() => Array(pieces).fill(Math.round(totalWeight / pieces)))
@@ -114,7 +104,7 @@ export function SoulScalePlay({ game, sliderDifficulty, nextLabel, onPass, onRes
   }
 
   if (result) {
-    return <Result result={result} weighings={weighings} nextLabel={nextLabel} onPass={onPass} onRestart={onRestart} />
+    return <Result result={result} weighings={weighings} onPass={onPass} onRestart={onRestart} />
   }
 
   const sum = sumOf(weights)
@@ -160,7 +150,7 @@ export function SoulScalePlay({ game, sliderDifficulty, nextLabel, onPass, onRes
           key={i}
           name={pieceName(i)}
           value={weights[i]}
-          difficulty={sliderDifficulty}
+          difficulty={difficulty}
           onUpdate={(update) => updateWeight(i, update)}
           mark={lastCorrect ? (lastCorrect[i] ? '✅' : '❌') : ''}
           disabled={busy}
@@ -190,7 +180,7 @@ function WeighingLog({ weighings }) {
   )
 }
 
-function Result({ result, weighings, nextLabel, onPass, onRestart }) {
+function Result({ result, weighings, onPass, onRestart }) {
   const passed = result.status === 'PASSED'
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
@@ -206,7 +196,7 @@ function Result({ result, weighings, nextLabel, onPass, onRestart }) {
       <WeighingLog weighings={weighings} />
       <div className="result-buttons">
         {passed ? (
-          <button type="button" className="submit" onClick={onPass}>{nextLabel}</button>
+          <button type="button" className="submit" onClick={onPass}>영혼 등록하러 가기</button>
         ) : (
           <button type="button" className="submit" onClick={onRestart}>새 문제로 다시 도전</button>
         )}

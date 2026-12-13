@@ -1,28 +1,45 @@
 /**
- * 메모리 포커 한 판의 진행 상태.
- * memorizing(외우기) → picking(고르기) ⇄ checking(채점 중) → passed | failed
+ * 메모리 포커 화면의 진행 상태.
+ * select(난이도 고르기) → loading → memorizing(외우기) → picking(고르기) ⇄ checking(채점 중) → passed | failed
  */
-export function createState(game) {
-  return {
-    phase: 'memorizing',
-    gameId: game.gameId,
-    target: game.target,
-    cards: game.cards,
-    memorizeSeconds: game.memorizeSeconds,
-    previewCard: game.previewCard,
-    publicCards: [],
-    selected: [],
-    opened: {},
-    attempts: [],
-    remainingAttempts: game.maxAttempts,
-    error: null,
-  }
+export const initialState = {
+  phase: 'select',
+  gameId: null,
+  difficulty: null,
+  target: null,
+  cards: [],
+  memorizeSeconds: 0,
+  previewCard: null,
+  publicCards: [],
+  selected: [],
+  opened: {},
+  attempts: [],
+  remainingAttempts: 0,
+  error: null,
 }
 
 const PICK_COUNT = 2
 
 export function gameReducer(state, action) {
   switch (action.type) {
+    case 'start':
+      return { ...initialState, phase: 'loading' }
+
+    case 'started': {
+      const { game } = action
+      return {
+        ...state,
+        phase: 'memorizing',
+        gameId: game.gameId,
+        difficulty: game.difficulty,
+        target: game.target,
+        cards: game.cards,
+        memorizeSeconds: game.memorizeSeconds,
+        previewCard: game.previewCard,
+        remainingAttempts: game.maxAttempts,
+      }
+    }
+
     case 'revealed':
       return { ...state, phase: 'picking', publicCards: action.publicCards }
 
@@ -63,6 +80,9 @@ export function gameReducer(state, action) {
         error: action.message,
         phase: state.phase === 'checking' ? 'picking' : state.phase,
       }
+
+    case 'reset':
+      return initialState
 
     default:
       return state

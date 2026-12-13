@@ -1,25 +1,22 @@
-import { useState } from 'react'
-import { completeSignup, nextBossGame } from '../api/bossApi'
-import { FormulaPlay } from '../formula/FormulaSignal'
-import { MemoryPokerPlay } from '../memoryPoker/MemoryPoker'
-import { SoulScalePlay } from '../soulScale/SoulScale'
-import { BOSS_STAGES, isLastStage, stageNumber } from './bossRules'
+import { useEffect, useState } from 'react'
+import { attemptBoss, completeSignup, startBoss } from '../api/bossApi'
+import CookiePopup from '../memoryPoker/CookiePopup'
+import { attemptText, cardName, equationText, togglePick } from './bossRules'
 import './BossBattle.css'
 
-/** 문제는 쉬움이지만 키패드는 누를 때마다 섞인다. */
-const BOSS_KEYPAD_RULE = { shuffleOnPress: true, hideLabels: false }
+/** 외우기 시작 후 쿠키 팝업이 뜨는 시각(초) */
+const COOKIE_POPUP_AT_SECONDS = 4
 
 /**
- * 보스(최종 가입). 앞의 세 게임을 쉬움 문제로 연속해서 이긴다.
- * 어떤 게임을 할 차례인지는 서버가 정한다. 지면 그 게임만 새 문제로 다시 한다.
+ * 보스 "영혼 21g 계약". 앞의 세 게임을 하나로 합쳤다.
+ * 카드를 외우고(메모리 포커), □+□+□=21을 완성하고(수식 신호등), 틀리면 합만 알려준다(영혼 저울).
  */
 export default function BossBattle({ signupId, onCompleted }) {
-  const [current, setCurrent] = useState(null)
+  const [game, setGame] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
   async function run(action) {
-    if (loading) return
     setLoading(true)
     setError(null)
     try {
@@ -31,29 +28,22 @@ export default function BossBattle({ signupId, onCompleted }) {
     }
   }
 
-  const loadNextGame = () => run(async () => setCurrent(await nextBossGame(signupId)))
-  const finish = () => run(async () => onCompleted(await completeSignup(signupId)))
+  const start = () => run(async () => setGame(await startBoss(signupId)))
+  const complete = () => run(async () => onCompleted(await completeSignup(signupId)))
 
-  if (!current) {
-    return <Intro onStart={loadNextGame} loading={loading} error={error} />
+  if (!game) {
+    return <Intro onStart={start} loading={loading} error={error} />
   }
-
-  const { stage, game } = current
-  const last = isLastStage(stage)
-  const play = {
-    game,
-    onPass: last ? finish : loadNextGame,
-    onRestart: loadNextGame,
-    nextLabel: last ? '가입 완료하기' : '다음 확인으로 넘어가기',
-  }
-
-  // key가 바뀌면 화면 상태를 처음부터 다시 만든다. 새 문제를 받았을 때 앞 문제의 기록이 남지 않게 한다.
   return (
     <>
-      <StageBar stage={stage} />
-      {stage === 'MEMORY_POKER' && <MemoryPokerPlay key={game.gameId} {...play} cookiePopup />}
-      {stage === 'FORMULA' && <FormulaPlay key={game.gameId} {...play} rule={BOSS_KEYPAD_RULE} />}
-      {stage === 'SOUL_SCALE' && <SoulScalePlay key={game.gameId} {...play} sliderDifficulty="NORMAL" />}
+      <Contract
+        key={game.gameId}
+        signupId={signupId}
+        game={game}
+        loading={loading}
+        onComplete={complete}
+        onRestart={start}
+      />
       {error && <p className="error">{error}</p>}
     </>
   )
@@ -61,20 +51,14 @@ export default function BossBattle({ signupId, onCompleted }) {
 
 function Intro({ onStart, loading, error }) {
   return (
-    <section className="panel boss-intro">
-      <h2>👹 최종 가입</h2>
-      <p>
-        악마: &quot;거의 다 됐습니다. 보안을 위해 <b>처음부터 전부 다시</b> 확인하겠습니다.&quot;
-      </p>
-      <ol>
-        {BOSS_STAGES.map((s) => (
-          <li key={s.value}>{s.name}</li>
-        ))}
+    <section className="panel">
+      <h2>👹 최종 가입: 영혼 21g 계약</h2>
+      <p>악마: &quot;마지막입니다. 지금까지 배운 걸 한 번에 보여주시죠.&quot;</p>
+      <ol className="boss-rules">
+        <li>1~9가 하나씩 적힌 카드 9장을 10초 동안 외웁니다.</li>
+        <li>카드가 뒤집히면 3장을 골라 <b>□ + □ + □ = 21</b>을 완성합니다.</li>
+        <li>틀리면 저울이 고른 3장의 합만 알려줍니다. 기회는 3번입니다.</li>
       </ol>
-      <p className="boss-rule">
-        문제는 모두 쉬움이지만 쿠키 팝업, 섞이는 키패드, 미끄러지는 슬라이더가 모두 나옵니다.
-        실패하면 그 게임만 새 문제로 다시 하면 됩니다.
-      </p>
       <button type="button" className="submit" onClick={onStart} disabled={loading}>
         {loading ? '악마를 부르는 중...' : '보스에 도전하기'}
       </button>
@@ -83,15 +67,162 @@ function Intro({ onStart, loading, error }) {
   )
 }
 
-function StageBar({ stage }) {
-  const now = stageNumber(stage)
+/** 계약 한 판. 외우기 → 고르기 → 결과 */
+function Contract({ signupId, game, loading, onComplete, onRestart }) {
+  const { gameId, cards, memorizeSeconds, pickCount, target, maxAttempts } = game
+  const [memorizing, setMemorizing] = useState(true)
+  const [selected, setSelected] = useState([])
+  const [attempts, setAttempts] = useState([])
+  const [status, setStatus] = useState('PLAYING')
+  const [checking, setChecking] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  async function handleSubmit() {
+    setChecking(true)
+    setMessage(null)
+    try {
+      const response = await attemptBoss(signupId, gameId, selected)
+      setAttempts([...attempts, { positions: selected, sum: response.sum }])
+      setSelected([])
+      setStatus(response.status)
+    } catch (e) {
+      setMessage(e.message)
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  if (memorizing) {
+    return (
+      <Memorizing cards={cards} memorizeSeconds={memorizeSeconds} target={target} onDone={() => setMemorizing(false)} />
+    )
+  }
+
+  if (status !== 'PLAYING') {
+    return (
+      <Result
+        passed={status === 'PASSED'}
+        cards={cards}
+        attempts={attempts}
+        target={target}
+        loading={loading}
+        onComplete={onComplete}
+        onRestart={onRestart}
+      />
+    )
+  }
+
   return (
-    <ol className="boss-stages">
-      {BOSS_STAGES.map((s, index) => (
-        <li key={s.value} className={index + 1 === now ? 'current' : index + 1 < now ? 'done' : ''}>
-          {index + 1 < now ? '✅' : '👹'} {s.name}
-        </li>
+    <section className="panel">
+      <div className="status-bar">
+        <span>합이 <b>{target}</b>이 되는 카드 {pickCount}장을 고르세요</span>
+        <span>남은 기회 <b>{maxAttempts - attempts.length}</b>번</span>
+      </div>
+      <p className="boss-equation">{equationText(selected, pickCount, target)}</p>
+      <div className="boss-board">
+        {cards.map((_, position) => (
+          <BossCard
+            key={position}
+            position={position}
+            selected={selected.includes(position)}
+            disabled={checking}
+            onClick={() => setSelected(togglePick(selected, position, pickCount))}
+          />
+        ))}
+      </div>
+      <button type="button" className="submit" onClick={handleSubmit} disabled={checking || selected.length !== pickCount}>
+        {checking ? '저울이 흔들리는 중...' : '이 3장으로 계약하기'}
+      </button>
+      <AttemptLog attempts={attempts} target={target} />
+      {message && <p className="error">{message}</p>}
+    </section>
+  )
+}
+
+function Memorizing({ cards, memorizeSeconds, target, onDone }) {
+  const [elapsedMs, setElapsedMs] = useState(0)
+  const [cookieClosed, setCookieClosed] = useState(false)
+
+  useEffect(() => {
+    const startedAt = Date.now()
+    const timer = setInterval(() => setElapsedMs(Date.now() - startedAt), 100)
+    return () => clearInterval(timer)
+  }, [])
+
+  const timeUp = elapsedMs >= memorizeSeconds * 1000
+
+  useEffect(() => {
+    if (timeUp) onDone()
+  }, [timeUp, onDone])
+
+  const secondsLeft = Math.max(0, Math.ceil(memorizeSeconds - elapsedMs / 1000))
+  const showCookie = !cookieClosed && elapsedMs >= COOKIE_POPUP_AT_SECONDS * 1000
+
+  return (
+    <section className="panel">
+      <div className="status-bar">
+        <span>외우세요! 합이 <b>{target}</b>이 되는 3장을 찾아 두세요</span>
+        <span className={`countdown ${secondsLeft <= 3 ? 'urgent' : ''}`}>{secondsLeft}초</span>
+      </div>
+      <div className="board-wrapper">
+        <OpenBoard cards={cards} />
+        {showCookie && <CookiePopup onClose={() => setCookieClosed(true)} />}
+      </div>
+    </section>
+  )
+}
+
+function OpenBoard({ cards }) {
+  return (
+    <div className="boss-board">
+      {cards.map((number, position) => (
+        <BossCard key={position} position={position} number={number} disabled />
       ))}
-    </ol>
+    </div>
+  )
+}
+
+/** 카드 한 장. number가 없으면 뒷면을 보여준다. 이름(A~I)은 항상 보인다. */
+function BossCard({ position, number, selected = false, disabled = false, onClick }) {
+  const classes = ['boss-card', number ? 'open' : 'closed']
+  if (selected) classes.push('selected')
+  return (
+    <button type="button" className={classes.join(' ')} onClick={onClick} disabled={disabled}>
+      <span className="boss-card-name">{cardName(position)}</span>
+      {number ?? '😈'}
+    </button>
+  )
+}
+
+function AttemptLog({ attempts, target }) {
+  if (attempts.length === 0) return null
+  return (
+    <ul className="attempts">
+      {attempts.map((attempt, index) => (
+        <li key={index}>{attemptText(attempt, target)}</li>
+      ))}
+    </ul>
+  )
+}
+
+function Result({ passed, cards, attempts, target, loading, onComplete, onRestart }) {
+  return (
+    <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
+      <h2>{passed ? '계약 성립' : '계약 실패'}</h2>
+      <p>
+        {passed
+          ? '악마: "정확히 21g이군요. 서명은 이미 되어 있습니다."'
+          : '악마: "영혼 무게가 안 맞습니다. 카드를 다시 섞어 드리죠."'}
+      </p>
+      <OpenBoard cards={cards} />
+      <AttemptLog attempts={attempts} target={target} />
+      <div className="result-buttons">
+        {passed ? (
+          <button type="button" className="submit" onClick={onComplete} disabled={loading}>가입 완료하기</button>
+        ) : (
+          <button type="button" className="submit" onClick={onRestart} disabled={loading}>다시 도전</button>
+        )}
+      </div>
+    </section>
   )
 }

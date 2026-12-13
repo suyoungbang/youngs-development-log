@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createState, gameReducer } from './gameReducer'
+import { gameReducer, initialState } from './gameReducer'
 
 const card = (rank, suit) => ({ rank, suit })
 const sixteenCards = Array.from({ length: 16 }, (_, i) => card(i % 2 ? 'ACE' : 'TWO', 'SPADES'))
@@ -28,12 +28,16 @@ const attemptResult = (overrides) => ({
 })
 
 function play(...actions) {
-  return actions.reduce(gameReducer, createState(started))
+  return actions.reduce(gameReducer, initialState)
 }
 
 describe('메모리 포커 진행 흐름', () => {
+  it('처음에는 난이도를 고르는 화면이다', () => {
+    expect(initialState.phase).toBe('select')
+  })
+
   it('게임이 시작되면 카드 16장을 외우는 단계가 된다', () => {
-    const state = createState(started)
+    const state = play({ type: 'start' }, { type: 'started', game: started })
 
     expect(state.phase).toBe('memorizing')
     expect(state.gameId).toBe(7)
@@ -43,14 +47,14 @@ describe('메모리 포커 진행 흐름', () => {
   })
 
   it('공개 카드를 받으면 카드를 고르는 단계가 된다', () => {
-    const state = play({ type: 'revealed', publicCards })
+    const state = play({ type: 'start' }, { type: 'started', game: started }, { type: 'revealed', publicCards })
 
     expect(state.phase).toBe('picking')
     expect(state.publicCards).toEqual(publicCards)
   })
 
   it('카드는 2장까지 고를 수 있고, 다시 누르면 고르기가 풀린다', () => {
-    const picking = play({ type: 'revealed', publicCards })
+    const picking = play({ type: 'start' }, { type: 'started', game: started }, { type: 'revealed', publicCards })
 
     const two = [1, 2, 3].reduce(
       (state, position) => gameReducer(state, { type: 'toggle', position }),
@@ -64,6 +68,8 @@ describe('메모리 포커 진행 흐름', () => {
 
   it('못 미치면 고른 2장은 앞면으로 남고, 남은 기회로 다시 고른다', () => {
     const state = play(
+      { type: 'start' },
+      { type: 'started', game: started },
       { type: 'revealed', publicCards },
       { type: 'toggle', position: 0 },
       { type: 'toggle', position: 1 },
@@ -80,6 +86,8 @@ describe('메모리 포커 진행 흐름', () => {
 
   it('이미 앞면인 카드는 다시 고를 수 없다', () => {
     const state = play(
+      { type: 'start' },
+      { type: 'started', game: started },
       { type: 'revealed', publicCards },
       { type: 'toggle', position: 0 },
       { type: 'toggle', position: 1 },
@@ -93,6 +101,8 @@ describe('메모리 포커 진행 흐름', () => {
 
   it('통과하면 통과 화면, 기회를 다 쓰면 실패 화면이 된다', () => {
     const base = [
+      { type: 'start' },
+      { type: 'started', game: started },
       { type: 'revealed', publicCards },
       { type: 'submit' },
     ]
@@ -103,14 +113,10 @@ describe('메모리 포커 진행 흐름', () => {
       .toBe('failed')
   })
 
-  it('채점 중에 서버 에러가 나면 메시지를 보여주고 다시 고를 수 있다', () => {
-    const errored = play(
-      { type: 'revealed', publicCards },
-      { type: 'submit' },
-      { type: 'error', message: '서버에 연결할 수 없습니다' },
-    )
-
+  it('서버 에러는 메시지로 보여주고, 다시 하기를 누르면 처음으로 돌아간다', () => {
+    const errored = play({ type: 'start' }, { type: 'error', message: '서버에 연결할 수 없습니다' })
     expect(errored.error).toBe('서버에 연결할 수 없습니다')
-    expect(errored.phase).toBe('picking')
+
+    expect(gameReducer(errored, { type: 'reset' })).toEqual(initialState)
   })
 })
