@@ -31,4 +31,9 @@ public class SignupController {
     public SignupResponse setPassword(@PathVariable String signupId, @Valid @RequestBody PasswordRequest request) {
         return SignupResponse.from(service.setPassword(signupId, request.formulaGameId(), request.password()));
     }
+
+    @PutMapping("/{signupId}/soul")
+    public SignupResponse registerSoul(@PathVariable String signupId, @Valid @RequestBody SoulRequest request) {
+        return SignupResponse.from(service.registerSoul(signupId, request.soulScaleGameId(), request.agreed()));
+    }
 }

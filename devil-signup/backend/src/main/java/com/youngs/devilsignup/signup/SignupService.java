@@ -16,6 +16,9 @@ import com.youngs.devilsignup.formula.FormulaStatus;
 import com.youngs.devilsignup.memorypoker.GameStatus;
 import com.youngs.devilsignup.memorypoker.MemoryPokerGame;
 import com.youngs.devilsignup.memorypoker.MemoryPokerGameRepository;
+import com.youngs.devilsignup.soulscale.SoulScaleGame;
+import com.youngs.devilsignup.soulscale.SoulScaleGameRepository;
+import com.youngs.devilsignup.soulscale.SoulScaleStatus;
 
 /** 게임을 통과했는지 확인하고 신청서의 칸을 채운다. */
 @Service
@@ -25,14 +28,17 @@ public class SignupService {
     private final SignupRepository signupRepository;
     private final MemoryPokerGameRepository memoryPokerGameRepository;
     private final FormulaGameRepository formulaGameRepository;
+    private final SoulScaleGameRepository soulScaleGameRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
     public SignupService(SignupRepository signupRepository, MemoryPokerGameRepository memoryPokerGameRepository,
-            FormulaGameRepository formulaGameRepository, PasswordEncoder passwordEncoder, Clock clock) {
+            FormulaGameRepository formulaGameRepository, SoulScaleGameRepository soulScaleGameRepository,
+            PasswordEncoder passwordEncoder, Clock clock) {
         this.signupRepository = signupRepository;
         this.memoryPokerGameRepository = memoryPokerGameRepository;
         this.formulaGameRepository = formulaGameRepository;
+        this.soulScaleGameRepository = soulScaleGameRepository;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
     }
@@ -68,6 +74,24 @@ public class SignupService {
         }
         Signup.checkPasswordRule(rawPassword);
         signup.setPassword(passwordEncoder.encode(rawPassword), formulaGameId);
+        return signup;
+    }
+
+    /** 3단계를 통과한 게임으로 영혼을 결제 수단으로 등록한다. 동의해야 등록된다. */
+    public Signup registerSoul(String signupId, Long soulScaleGameId, boolean agreed) {
+        if (!agreed) {
+            throw new IllegalArgumentException("영혼 등록에 동의해야 합니다");
+        }
+        Signup signup = signupRepository.findByPublicId(signupId).orElseThrow(SignupNotFoundException::new);
+        SoulScaleGame game = soulScaleGameRepository.findById(soulScaleGameId)
+                .orElseThrow(() -> new GameNotFoundException(soulScaleGameId));
+        if (game.getStatus() != SoulScaleStatus.PASSED) {
+            throw new GameStateException("저울 게임을 통과해야 영혼을 등록할 수 있습니다");
+        }
+        if (signupRepository.existsBySoulScaleGameId(soulScaleGameId)) {
+            throw new GameStateException("이미 사용한 게임입니다");
+        }
+        signup.registerSoul(soulScaleGameId);
         return signup;
     }
 }

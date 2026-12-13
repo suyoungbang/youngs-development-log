@@ -72,4 +72,35 @@ class SignupTest {
         assertThatCode(() -> Signup.checkPasswordRule("12345678")).doesNotThrowAnyException();
         assertThatCode(() -> Signup.checkPasswordRule("a".repeat(30))).doesNotThrowAnyException();
     }
+
+    @Test
+    void 영혼을_등록하면_다음은_최종_가입_단계다() {
+        Signup signup = newSignup("devil666");
+        signup.setPassword("$2a$10$hash", 7L);
+
+        signup.registerSoul(9L);
+
+        assertThat(signup.getSoulScaleGameId()).isEqualTo(9L);
+        assertThat(signup.getNextStep()).isEqualTo(SignupStep.FINAL);
+    }
+
+    @Test
+    void 비밀번호를_정하기_전에는_영혼을_등록할_수_없다() {
+        Signup signup = newSignup("devil666");
+
+        assertThatThrownBy(() -> signup.registerSoul(9L))
+                .isInstanceOf(GameStateException.class)
+                .hasMessage("비밀번호를 먼저 정해야 합니다");
+    }
+
+    @Test
+    void 영혼은_한_번만_등록할_수_있다() {
+        Signup signup = newSignup("devil666");
+        signup.setPassword("$2a$10$hash", 7L);
+        signup.registerSoul(9L);
+
+        assertThatThrownBy(() -> signup.registerSoul(10L))
+                .isInstanceOf(GameStateException.class)
+                .hasMessage("이미 영혼을 등록했습니다");
+    }
 }

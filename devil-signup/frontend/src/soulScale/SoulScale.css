@@ -1,0 +1,102 @@
+.soul-heading {
+  margin: 20px 0 8px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.souls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.soul {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 64px;
+  padding: 8px 0;
+  border: 2px solid #5a3038;
+  border-radius: 12px;
+  background: #3a1f25;
+  color: var(--text);
+  font-weight: bold;
+}
+
+.soul-icon {
+  font-size: 1.6rem;
+}
+
+.soul.on-scale {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+  transform: translateY(-3px);
+}
+
+.soul-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.weighings {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+}
+
+.weighings b {
+  color: var(--gold);
+}
+
+.weight-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.weight-row input[type='range'] {
+  flex: 1;
+  /* 좁은 화면에서도 줄이 넘치지 않게 슬라이더가 줄어들 수 있게 한다 */
+  min-width: 0;
+  accent-color: var(--devil);
+}
+
+.piece-badge {
+  width: 28px;
+  font-weight: bold;
+}
+
+/* 일부러 작게 만든 미세 조정 버튼 */
+.nudge {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.weight-value {
+  width: 32px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.weight-mark {
+  width: 20px;
+}
+
+.weight-sum {
+  color: var(--devil);
+  text-align: center;
+}
+
+.weight-sum.ok {
+  color: #2e8b57;
+}

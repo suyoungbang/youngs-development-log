@@ -13,4 +13,6 @@ public interface SignupRepository extends JpaRepository<Signup, Long> {
     boolean existsByMemoryPokerGameId(Long memoryPokerGameId);
 
     boolean existsByFormulaGameId(Long formulaGameId);
+
+    boolean existsBySoulScaleGameId(Long soulScaleGameId);
 }

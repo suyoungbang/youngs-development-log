@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.youngs.devilsignup.formula.EquationGenerator;
 import com.youngs.devilsignup.poker.BoardGenerator;
+import com.youngs.devilsignup.soulscale.SoulWeightGenerator;
 
 @Configuration(proxyBeanMethods = false)
 public class AppConfig {
@@ -29,6 +30,11 @@ public class AppConfig {
     @Bean
     EquationGenerator equationGenerator() {
         return new EquationGenerator(new SecureRandom());
+    }
+
+    @Bean
+    SoulWeightGenerator soulWeightGenerator() {
+        return new SoulWeightGenerator(new SecureRandom());
     }
 
     /** BCrypt는 일부러 느리게 계산하고 매번 다른 소금(salt)을 섞어서, 같은 비밀번호도 저장값이 다르다. */

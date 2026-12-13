@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSignup, setPassword } from './signupApi'
+import { createSignup, registerSoul, setPassword } from './signupApi'
 
 function mockFetch(status, body) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -38,6 +38,18 @@ describe('가입 신청서 API', () => {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ formulaGameId: 7, password: 'devil-pass-123' }),
+    })
+  })
+
+  it('통과한 저울 게임 번호와 동의 여부를 PUT으로 보낸다', async () => {
+    const fetchMock = mockFetch(200, {})
+
+    await registerSoul('abc', 9, true)
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/signups/abc/soul', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ soulScaleGameId: 9, agreed: true }),
     })
   })
 })

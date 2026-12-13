@@ -49,6 +49,9 @@ public class Signup {
     @Column(name = "formula_game_id")
     private Long formulaGameId;
 
+    @Column(name = "soul_scale_game_id")
+    private Long soulScaleGameId;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -81,8 +84,22 @@ public class Signup {
         this.formulaGameId = formulaGameId;
     }
 
+    /** 결제 수단으로 영혼을 등록한다. 비밀번호를 정한 뒤에만 할 수 있다. */
+    public void registerSoul(Long soulScaleGameId) {
+        if (passwordHash == null) {
+            throw new GameStateException("비밀번호를 먼저 정해야 합니다");
+        }
+        if (this.soulScaleGameId != null) {
+            throw new GameStateException("이미 영혼을 등록했습니다");
+        }
+        this.soulScaleGameId = soulScaleGameId;
+    }
+
     public SignupStep getNextStep() {
-        return passwordHash == null ? SignupStep.PASSWORD : SignupStep.PAYMENT;
+        if (passwordHash == null) {
+            return SignupStep.PASSWORD;
+        }
+        return soulScaleGameId == null ? SignupStep.PAYMENT : SignupStep.FINAL;
     }
 
     public Long getId() {
@@ -111,6 +128,10 @@ public class Signup {
 
     public Long getFormulaGameId() {
         return formulaGameId;
+    }
+
+    public Long getSoulScaleGameId() {
+        return soulScaleGameId;
     }
 
     public LocalDateTime getCreatedAt() {
