@@ -6,7 +6,9 @@
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.6rem;
+  font-family: var(--font-cute);
+  font-size: 1.9rem;
+  font-weight: normal;
 }
 
 .app-tagline {
@@ -33,7 +35,7 @@
 
 .steps li.current {
   background: var(--devil);
-  color: white;
+  color: var(--on-devil);
 }
 
 .steps li.done {
@@ -46,12 +48,15 @@
 
 .panel {
   padding: 20px;
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--panel);
 }
 
 .panel h2 {
   margin-top: 0;
+  font-family: var(--font-cute);
+  font-size: 1.6rem;
+  font-weight: normal;
 }
 
 .app-signup {

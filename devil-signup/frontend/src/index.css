@@ -1,15 +1,28 @@
+/* 밤 지옥: 어두운 자주색 배경에 분홍 악마 */
 :root {
-  --bg: #1a0f12;
-  --panel: #2a171c;
-  --text: #f4e9e1;
-  --muted: #b8a39a;
-  --devil: #d7263d;
-  --gold: #f2c14e;
+  --bg: #1f1220;
+  --panel: #33203a;
+  --raised: #43294b;
+  --line: #5a3a60;
+  --text: #fbeff3;
+  --muted: #cdb4c6;
+  --devil: #ff5c7a;
+  --on-devil: #3a0714;
+  --gold: #ffd166;
+  --error: #ff8a9b;
+  --bubble: #fff6f8;
+  --on-bubble: #3b1830;
   --card: #fffaf3;
   --card-red: #c1121f;
-  --card-black: #1b1b1b;
+  --card-black: #2b1822;
+  --card-back: #7a2e55;
+  --card-back-stripe: #64244a;
 
-  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  /* 제목과 악마 대사에만 쓰는 둥근 글씨 */
+  --font-cute: 'Jua', var(--font);
+
+  font-family: var(--font);
   color: var(--text);
   background: var(--bg);
 }

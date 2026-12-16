@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createSignup } from '../api/signupApi'
 import { usernameError } from './rules'
+import { DevilSays } from '../devil/Devil'
 import './Signup.css'
 
 /** 1단계를 통과하면 열리는 아이디 칸. 통과한 게임 번호를 같이 보낸다. */
@@ -29,7 +30,7 @@ export default function UsernameForm({ memoryPokerGameId, onSaved }) {
   return (
     <section className="panel signup-form">
       <h2>아이디 정하기</h2>
-      <p>기억력 시험을 통과했습니다. 이제 아이디를 정할 수 있습니다.</p>
+      <DevilSays>쳇, 시험은 통과로 인정할게요. 아이디를 정하세요.</DevilSays>
       <form onSubmit={handleSubmit}>
         <label>
           아이디

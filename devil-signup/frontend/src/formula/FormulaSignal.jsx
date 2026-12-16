@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { guessFormula, startFormula } from '../api/formulaApi'
+import { DevilSays } from '../devil/Devil'
 import GameGuide, { DifficultyPicker } from '../guide/GameGuide'
 import { KEYS, displayKey, keyColors, shuffled } from './keypad'
 import './FormulaSignal.css'
@@ -72,7 +73,7 @@ function DifficultySelect({ onSelect, loading, error }) {
     <section className="panel">
       <GameGuide
         title="2단계: 비밀번호 설정"
-        story="내 비밀번호를 정하려면 먼저 악마의 비밀번호를 맞혀야 합니다."
+        story="비밀번호를 정하고 싶다고요? 그럼 제 비밀번호부터 맞혀 보시죠."
         steps={STEPS}
         example={<Example />}
       />
@@ -203,11 +204,11 @@ function Result({ result, rows, length, onPass, onRestart }) {
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
       <h2>{passed ? '악마의 비밀번호 해독 성공' : '악마의 비밀번호 해독 실패'}</h2>
-      <p>
+      <DevilSays mood={passed ? 'shock' : 'laugh'}>
         {passed
-          ? `${rows.length}번 만에 맞혔습니다. 악마: "그 비밀번호, 이제 제 것이기도 합니다."`
-          : '악마: "비밀번호도 못 맞히면서 가입을 하겠다고요?"'}
-      </p>
+          ? `${rows.length}번 만에 맞혔다고요? 흥, 그 비밀번호 이제 제 것이기도 해요.`
+          : '푸하하! 비밀번호도 못 맞히면서 가입을 하겠다고요?'}
+      </DevilSays>
       <p className="answer">
         정답: <code>{[...result.answer].map(displayKey).join('')}</code>
       </p>

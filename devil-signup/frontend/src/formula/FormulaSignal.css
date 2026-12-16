@@ -38,7 +38,7 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  border: 2px solid #5a3038;
+  border: 2px solid var(--line);
   border-radius: 6px;
   font-size: 1.4rem;
   font-weight: bold;
@@ -85,7 +85,7 @@
   padding: 12px 0;
   border: none;
   border-radius: 6px;
-  background: #6b4a52;
+  background: var(--raised);
   color: var(--text);
   font-size: 1.2rem;
   font-weight: bold;

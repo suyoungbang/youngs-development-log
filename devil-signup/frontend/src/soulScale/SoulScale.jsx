@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { startSoulScale, submitWeights, weigh } from '../api/soulScaleApi'
+import { DevilSays } from '../devil/Devil'
 import GameGuide, { DifficultyPicker } from '../guide/GameGuide'
 import { clampWeight, pieceName, sumOf, weighingLabel } from './soulRules'
 import WeightSlider from './WeightSlider'
@@ -48,7 +49,7 @@ export default function SoulScale({ onPass }) {
       <section className="panel">
         <GameGuide
           title="3단계: 결제 수단 등록"
-          story="악마의 사이트는 영혼으로만 결제할 수 있습니다. 영혼 조각의 무게를 재서 등록하세요."
+          story="저희 사이트는 영혼으로만 결제할 수 있어요. 영혼 조각의 무게부터 재 볼까요?"
           steps={STEPS}
           example={EXAMPLE}
         />
@@ -195,11 +196,11 @@ function Result({ result, weighings, onPass, onRestart }) {
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
       <h2>{passed ? '영혼 계량 완료' : '영혼 계량 실패'}</h2>
-      <p>
+      <DevilSays mood={passed ? 'shock' : 'laugh'}>
         {passed
-          ? '악마: "정확하군요. 21g, 딱 영혼 하나 무게입니다."'
-          : '악마: "자기 영혼 무게도 모르면서 결제를 하겠다고요?"'}
-      </p>
+          ? '정, 정확하네요. 21g, 딱 영혼 하나 무게예요.'
+          : '푸하하! 자기 영혼 무게도 모르면서 결제를 하겠다고요?'}
+      </DevilSays>
       <p className="answer">
         정답: {result.weights.map((w, i) => `${pieceName(i)} ${w}g`).join(', ')}
       </p>
