@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { setPassword } from '../api/signupApi'
 import { passwordError } from './rules'
+import { DevilSays } from '../devil/Devil'
 import './Signup.css'
 
 /** 2단계를 통과하면 열리는 비밀번호 칸 */
@@ -30,9 +31,7 @@ export default function PasswordForm({ signupId, username, formulaGameId, onSave
   return (
     <section className="panel signup-form">
       <h2>비밀번호 정하기</h2>
-      <p>
-        <b>{username}</b>님, 악마의 비밀번호를 맞혔으니 이제 내 비밀번호를 정할 수 있습니다.
-      </p>
+      <DevilSays>{username}님, 제 비밀번호를 맞혔으니 이제 비밀번호를 정해도 좋아요.</DevilSays>
       <p className="signup-warning">⚠️ 실제로 쓰는 비밀번호는 넣지 마세요. 여기는 악마의 사이트입니다.</p>
       <form onSubmit={handleSubmit}>
         <label>

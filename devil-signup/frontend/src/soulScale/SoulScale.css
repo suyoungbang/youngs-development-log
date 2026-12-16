@@ -17,9 +17,9 @@
   gap: 2px;
   width: 64px;
   padding: 8px 0;
-  border: 2px solid #5a3038;
+  border: 2px solid var(--line);
   border-radius: 12px;
-  background: #3a1f25;
+  background: var(--raised);
   color: var(--text);
   font-weight: bold;
 }

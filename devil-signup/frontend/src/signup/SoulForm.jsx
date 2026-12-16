@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { registerSoul } from '../api/signupApi'
+import { DevilSays } from '../devil/Devil'
 import './Signup.css'
 
 /** 3단계를 통과하면 열리는 결제 수단 칸. 실제 결제 정보는 받지 않고 동의 체크만 한다. */
@@ -23,9 +24,7 @@ export default function SoulForm({ signupId, username, soulScaleGameId, onSaved 
   return (
     <section className="panel signup-form">
       <h2>결제 수단 등록</h2>
-      <p>
-        <b>{username}</b>님의 영혼 무게를 확인했습니다. 결제 수단으로 등록하시겠습니까?
-      </p>
+      <DevilSays>{username}님의 영혼 무게를 확인했어요. 결제 수단으로 등록하시겠어요?</DevilSays>
       <form onSubmit={handleSubmit}>
         <label className="agree">
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />

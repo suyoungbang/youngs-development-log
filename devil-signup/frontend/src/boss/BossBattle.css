@@ -37,7 +37,7 @@
 }
 
 .boss-card.closed {
-  background: repeating-linear-gradient(45deg, #6b1020, #6b1020 6px, #521018 6px, #521018 12px);
+  background: repeating-linear-gradient(45deg, var(--card-back), var(--card-back) 6px, var(--card-back-stripe) 6px, var(--card-back-stripe) 12px);
   color: white;
 }
 

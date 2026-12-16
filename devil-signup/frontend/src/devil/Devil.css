@@ -1,0 +1,75 @@
+.devil-says {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.devil {
+  flex: none;
+  width: 110px;
+}
+
+.devil-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--bubble);
+  color: var(--on-bubble);
+  font-family: var(--font-cute);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+/* 말풍선 꼬리: 악마 쪽을 가리킨다 */
+.devil-bubble::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -9px;
+  margin-top: -8px;
+  border: 8px solid transparent;
+  border-right-color: var(--bubble);
+  border-left: 0;
+}
+
+.devil-says.compact {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.devil-says.compact .devil {
+  width: 56px;
+}
+
+.devil-says.compact .devil-bubble {
+  padding: 8px 14px;
+  font-size: 1rem;
+}
+
+@media (max-width: 480px) {
+  .devil {
+    width: 76px;
+  }
+
+  .devil-bubble {
+    font-size: 1.05rem;
+  }
+}
+
+/* 둥실둥실 떠 있는 움직임. 움직임을 줄이도록 설정한 사람에게는 하지 않는다. */
+@media (prefers-reduced-motion: no-preference) {
+  .devil {
+    animation: devil-float 2.4s ease-in-out infinite;
+  }
+
+  @keyframes devil-float {
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+}
