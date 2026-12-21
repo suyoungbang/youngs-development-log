@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useState } from 'react'
 import { ApiError, attempt, reveal, startGame } from '../api/memoryPokerApi'
+import { DevilSays } from '../devil/Devil'
 import GameGuide, { DifficultyPicker } from '../guide/GameGuide'
 import { handRankLabel } from './cards'
 import CookiePopup from './CookiePopup'
@@ -105,7 +106,7 @@ function DifficultySelect({ onSelect, loading }) {
     <section className="panel">
       <GameGuide
         title="1단계: 아이디 설정"
-        story="아이디를 정하려면 먼저 악마의 기억력 시험을 통과해야 합니다."
+        story="아이디를 만들고 싶다고요? 그럼 제 기억력 시험부터 통과하세요."
         steps={STEPS}
         example={<Example />}
       />
@@ -143,6 +144,7 @@ function Memorizing({ state, dispatch }) {
 
   return (
     <section className="panel">
+      <DevilSays mood="hurry" compact>똑딱똑딱. 벌써 잊어버린 건 아니죠?</DevilSays>
       <div className="status-bar">
         <span>외우세요! 통과 조건: <b>{handRankLabel(state.target)} 이상</b></span>
         <span className={`countdown ${secondsLeft <= 5 ? 'urgent' : ''}`}>{secondsLeft}초</span>
@@ -229,11 +231,11 @@ function Result({ state, onRetry, onNext }) {
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
       <h2>{passed ? '기억력 시험 통과' : '기억력 시험 실패'}</h2>
-      <p>
+      <DevilSays mood={passed ? 'shock' : 'laugh'}>
         {passed
-          ? `${handRankLabel(last.handRank)}! 악마가 마지못해 당신을 인정했습니다.`
-          : '악마: "기억력이 그 정도면 영혼도 기억 못 하겠군요."'}
-      </p>
+          ? `${handRankLabel(last.handRank)}? 어... 제 카드 훔쳐본 거 아니죠?`
+          : '푸하하! 기억력이 그 정도면 영혼도 기억 못 하겠네요.'}
+      </DevilSays>
       <AttemptHistory attempts={state.attempts} />
       <div className="result-buttons">
         {passed ? (

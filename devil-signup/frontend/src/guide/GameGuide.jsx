@@ -1,11 +1,12 @@
+import { DevilSays } from '../devil/Devil'
 import './GameGuide.css'
 
-/** 게임 시작 전에 보여주는 설명. 모든 라운드가 같은 순서(이야기 → 게임 방법 → 예시)로 설명한다. */
+/** 게임 시작 전에 보여주는 설명. 모든 라운드가 같은 순서(악마의 한마디 → 게임 방법 → 예시)로 설명한다. */
 export default function GameGuide({ title, story, steps, example }) {
   return (
     <div className="guide">
       <h2>{title}</h2>
-      <p className="guide-story">{story}</p>
+      <DevilSays mood="hello">{story}</DevilSays>
       <h3>게임 방법</h3>
       <ol className="guide-steps">
         {steps.map((step, index) => (

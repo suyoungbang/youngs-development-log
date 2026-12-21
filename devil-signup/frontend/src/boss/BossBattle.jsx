@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { attemptBoss, completeSignup, startBoss } from '../api/bossApi'
+import { DevilSays } from '../devil/Devil'
 import GameGuide from '../guide/GameGuide'
 import CookiePopup from '../memoryPoker/CookiePopup'
 import { attemptText, cardName, equationText, togglePick } from './bossRules'
@@ -69,7 +70,7 @@ function Intro({ onStart, loading, error }) {
     <section className="panel">
       <GameGuide
         title="👹 최종 가입: 영혼 21g 계약"
-        story={'악마: "마지막입니다. 지금까지 배운 걸 한 번에 보여주시죠."'}
+        story="마지막이에요. 지금까지 배운 걸 한 번에 보여주시죠."
         steps={STEPS}
         example={EXAMPLE}
       />
@@ -174,6 +175,7 @@ function Memorizing({ cards, memorizeSeconds, target, onDone }) {
 
   return (
     <section className="panel">
+      <DevilSays mood="hurry" compact>똑딱똑딱. 21이 되는 3장, 찾았어요?</DevilSays>
       <div className="status-bar">
         <span>외우세요! 합이 <b>{target}</b>이 되는 3장을 찾아 두세요</span>
         <span className={`countdown ${secondsLeft <= 3 ? 'urgent' : ''}`}>{secondsLeft}초</span>
@@ -223,11 +225,11 @@ function Result({ passed, cards, attempts, target, loading, onComplete, onRestar
   return (
     <section className={`panel result ${passed ? 'passed' : 'failed'}`}>
       <h2>{passed ? '계약 성립' : '계약 실패'}</h2>
-      <p>
+      <DevilSays mood={passed ? 'shock' : 'laugh'}>
         {passed
-          ? '악마: "정확히 21g이군요. 서명은 이미 되어 있습니다."'
-          : '악마: "영혼 무게가 안 맞습니다. 카드를 다시 섞어 드리죠."'}
-      </p>
+          ? '저, 정확히 21g... 계약이 성립해 버렸어요.'
+          : '푸하하! 영혼 무게가 안 맞네요. 카드를 다시 섞어 드리죠.'}
+      </DevilSays>
       <OpenBoard cards={cards} />
       <AttemptLog attempts={attempts} target={target} />
       <div className="result-buttons">

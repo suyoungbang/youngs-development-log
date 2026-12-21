@@ -43,7 +43,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>😈 악마의 사이트 회원가입</h1>
+        <h1>악마의 사이트 회원가입</h1>
         <p className="app-tagline">문제는 공정합니다. 조작은 최악입니다.</p>
         <ol className="steps">
           {STEPS.map((name, index) => (
